@@ -51,7 +51,10 @@ npm run build   # production build
 npm run lint
 ```
 
-Deploying: import the repo on [Vercel](https://vercel.com/new); no configuration is needed.
+### Deploying
+
+- **GitHub Pages** (set up): every push to `main` runs `.github/workflows/deploy.yml`, which builds a static export and publishes it to <https://z-pearlina.github.io/mishkat/>. Pages must be enabled once in *Settings → Pages → Source: GitHub Actions*. The workflow sets `GITHUB_PAGES=true`, which turns on `output: "export"` and the `/mishkat` base path in `next.config.ts`.
+- **Vercel or Render**: import the repo; no configuration is needed. Without `GITHUB_PAGES` the site builds as a normal Next.js app.
 
 ## Structure
 
