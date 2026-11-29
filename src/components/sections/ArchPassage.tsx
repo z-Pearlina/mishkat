@@ -101,7 +101,9 @@ export function ArchPassage() {
           className="passage-frame absolute inset-0"
           style={{ opacity: frameOpacity }}
         >
-          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full overflow-visible">
+          {/* The view box hugs the niche and sits on the bottom edge, so the niche keeps the
+              same proportions on every screen; the oversized wall fills whatever is left. */}
+          <svg viewBox="450 0 540 900" preserveAspectRatio="xMidYMax meet" className="h-full w-full overflow-visible">
             <g ref={wallRef}>
               <path fill="#0D2025" fillRule="evenodd" d={`M-9000 -9000H10440V9900H-9000Z ${HOLE}`} />
               <path
@@ -123,12 +125,16 @@ export function ArchPassage() {
           </svg>
         </motion.div>
 
+        {/* Pinned just above the niche's tip. The tip stands 620 view-box units above the
+            bottom edge at a scale of min(width/540, height/900), i.e. min(114.81vw, 68.89svh). */}
         <motion.div
-          className="passage-caption pointer-events-none absolute inset-x-0 top-[15%] flex flex-col items-center gap-3 px-6 text-center"
-          style={{ opacity: captionOpacity, y: captionY }}
+          className="passage-caption pointer-events-none absolute inset-x-0 flex flex-col items-center gap-3 px-6 text-center"
+          style={{ opacity: captionOpacity, y: captionY, bottom: "calc(min(114.81vw, 68.89svh) + 36px)" }}
         >
           <p className="text-sm text-gold-400">من العتمة إلى النور</p>
-          <p className="font-display text-[clamp(1.8rem,3.4vw,2.8rem)] text-ivory">اعبُر، فالطريق أمامك</p>
+          <p className="font-display text-[clamp(1.6rem,min(3.4vw,5.4svh),2.8rem)] leading-[1.5] text-ivory">
+            اعبُر، فالطريق أمامك
+          </p>
         </motion.div>
       </div>
     </section>
