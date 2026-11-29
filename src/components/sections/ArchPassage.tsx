@@ -1,0 +1,136 @@
+"use client";
+
+import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef } from "react";
+import { DustField } from "../effects/DustField";
+
+const HOLE = "M540 900V560C540 420 620 330 720 280C820 330 900 420 900 560V900Z";
+const HOLE_OUTLINE = "M540 900V560C540 420 620 330 720 280C820 330 900 420 900 560V900";
+const HOLE_OUTER = "M516 900V552C516 404 604 306 720 252C836 306 924 404 924 552V900";
+const RAYS = Array.from({ length: 16 }, (_, i) => -84 + i * 11.2);
+
+/**
+ * The page's turning point. A night wall with a single lit niche fills the
+ * screen; scrolling walks the reader through the niche into the daylight.
+ */
+export function ArchPassage() {
+  const ref = useRef<HTMLElement>(null);
+  const wallRef = useRef<SVGGElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
+
+  const frameScale = useTransform(p, [0, 0.62], [1, 16], { ease: (t) => t * t * t });
+
+  // Scale inside the SVG, not with CSS, so the gold outline stays a hairline at any size.
+  const applyScale = (s: number) => {
+    wallRef.current?.setAttribute("transform", `translate(720 640) scale(${s.toFixed(4)}) translate(-720 -640)`);
+  };
+  useMotionValueEvent(frameScale, "change", applyScale);
+  useEffect(() => {
+    wallRef.current?.setAttribute(
+      "transform",
+      `translate(720 640) scale(${frameScale.get().toFixed(4)}) translate(-720 -640)`,
+    );
+  }, [frameScale]);
+  const frameOpacity = useTransform(p, [0.5, 0.64], [1, 0]);
+  const captionOpacity = useTransform(p, [0, 0.14], [1, 0]);
+  const captionY = useTransform(p, [0, 0.14], [0, -40]);
+  const sunY = useTransform(p, [0, 0.7], ["38%", "4%"]);
+  const sunScale = useTransform(p, [0, 0.7], [0.7, 1.25]);
+  const raysRotate = useTransform(p, [0, 1], [-10, 18]);
+  const verseOpacity = useTransform(p, [0.56, 0.76], [0, 1]);
+  const verseY = useTransform(p, [0.56, 0.8], [50, 0]);
+  const verseBlur = useTransform(p, [0.56, 0.76], ["blur(14px)", "blur(0px)"]);
+
+  return (
+    <section
+      ref={ref}
+      aria-label="من العتمة إلى النور"
+      className="passage relative h-[300vh] bg-parchment"
+    >
+      <div className="passage-sticky sticky top-0 h-[100svh] overflow-hidden">
+        {/* Daylight beyond the niche */}
+        <div data-nav="light" className="absolute inset-0 bg-parchment">
+          <motion.div
+            aria-hidden="true"
+            className="absolute left-1/2 top-[88%] h-[230vmax] w-[230vmax] -translate-x-1/2 -translate-y-1/2"
+            style={{ rotate: raysRotate }}
+          >
+            <svg viewBox="0 0 200 200" className="h-full w-full">
+              {RAYS.map((deg) => (
+                <path
+                  key={deg}
+                  d="M100 100L99.4 0H100.6Z"
+                  fill="#D9B878"
+                  opacity="0.32"
+                  transform={`rotate(${deg} 100 100)`}
+                />
+              ))}
+            </svg>
+          </motion.div>
+          <motion.div
+            aria-hidden="true"
+            className="absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              y: sunY,
+              scale: sunScale,
+              background:
+                "radial-gradient(closest-side, #FFF5DC 0%, rgba(255,227,168,0.75) 30%, rgba(249,228,190,0.35) 60%, rgba(244,238,226,0) 100%)",
+            }}
+          />
+          <DustField
+            className="absolute inset-0 h-full w-full"
+            color="190,150,80"
+            count={55}
+            focusX={0.5}
+            focusY={0.75}
+          />
+          <motion.div
+            className="passage-verse absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center gap-5 px-6 text-center"
+            style={{ opacity: verseOpacity, y: verseY, filter: verseBlur }}
+          >
+            <p className="max-w-[820px] font-quran text-[clamp(2.1rem,4.6vw,3.8rem)] leading-[1.8] text-teal-ink">
+              ﴿ سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ ﴾
+            </p>
+            <p className="text-sm text-gold-700">فصّلت: 53</p>
+          </motion.div>
+        </div>
+
+        {/* The night wall and its niche */}
+        <motion.div
+          data-nav="dark"
+          className="passage-frame absolute inset-0"
+          style={{ opacity: frameOpacity }}
+        >
+          <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="h-full w-full overflow-visible">
+            <g ref={wallRef}>
+              <path fill="#0D2025" fillRule="evenodd" d={`M-9000 -9000H10440V9900H-9000Z ${HOLE}`} />
+              <path
+                d={HOLE_OUTLINE}
+                fill="none"
+                stroke="#E2C487"
+                strokeWidth="1.5"
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                d={HOLE_OUTER}
+                fill="none"
+                stroke="#E2C487"
+                strokeOpacity="0.4"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          </svg>
+        </motion.div>
+
+        <motion.div
+          className="passage-caption pointer-events-none absolute inset-x-0 top-[15%] flex flex-col items-center gap-3 px-6 text-center"
+          style={{ opacity: captionOpacity, y: captionY }}
+        >
+          <p className="text-sm text-gold-400">من العتمة إلى النور</p>
+          <p className="font-display text-[clamp(1.8rem,3.4vw,2.8rem)] text-ivory">اعبُر، فالطريق أمامك</p>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
