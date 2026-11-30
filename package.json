@@ -2,7 +2,7 @@
   "name": "mishkat",
   "version": "0.1.0",
   "private": true,
-  "homepage": "https://z-pearlina.github.io/mishkat/",
+  "homepage": "https://mishkat-jet.vercel.app",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
