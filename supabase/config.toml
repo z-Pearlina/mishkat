@@ -1,0 +1,6 @@
+# Supabase CLI settings for Mishkat. Only what differs from the defaults.
+project_id = "mishkat"
+
+[functions.assistant]
+# Visitors are anonymous: the function checks the site's origin and rate-limits instead.
+verify_jwt = false
