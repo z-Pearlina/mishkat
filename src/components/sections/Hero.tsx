@@ -98,12 +98,12 @@ export function Hero() {
             className="flex flex-wrap gap-3"
           >
             <Magnetic>
-              <ButtonLink href="#paths" variant="gold" arrow>
+              <ButtonLink href="/start" variant="gold" arrow>
                 ابدأ رحلتك
               </ButtonLink>
             </Magnetic>
             <Magnetic>
-              <ButtonLink href="#assistant" variant="ghostDark">
+              <ButtonLink href="/assistant" variant="ghostDark">
                 اسأل الآن دون هوية
               </ButtonLink>
             </Magnetic>

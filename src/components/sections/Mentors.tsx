@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MENTORS } from "@/lib/content";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
@@ -44,12 +45,12 @@ export function Mentors() {
                     </span>
                   ))}
                 </div>
-                <a
-                  href="#start"
+                <Link
+                  href={`/book?kind=${m.kind}${m.name.includes("المرشدة") ? "&gender=female" : ""}`}
                   className="mx-2 mt-auto flex justify-center rounded-full border border-teal-ink/80 py-3 text-[15px] text-teal-ink transition-colors duration-300 hover:bg-teal-ink hover:text-parchment"
                 >
                   احجز جلسة خاصة
-                </a>
+                </Link>
               </article>
             </Reveal>
           ))}

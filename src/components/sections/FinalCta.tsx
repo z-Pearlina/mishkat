@@ -33,13 +33,13 @@ export function FinalCta() {
             </p>
             <div className="relative mt-2 flex flex-wrap justify-center gap-3">
               <Magnetic>
-                <ButtonLink href="#paths" variant="teal" arrow>
+                <ButtonLink href="/start" variant="teal" arrow>
                   ابدأ رحلتك الآن
                 </ButtonLink>
               </Magnetic>
               <Magnetic>
-                <ButtonLink href="#assistant" variant="ghostLight">
-                  اسأل دون هوية
+                <ButtonLink href="/ask" variant="ghostLight">
+                  اسأل مرشدًا دون هوية
                 </ButtonLink>
               </Magnetic>
             </div>

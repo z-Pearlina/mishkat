@@ -1,9 +1,11 @@
+import { READING_PATHS } from "./paths";
+
 export const NAV_LINKS = [
-  { href: "#paths", label: "المسارات" },
-  { href: "#assistant", label: "المساعد" },
-  { href: "#library", label: "المكتبة" },
-  { href: "#mentors", label: "المرشدون" },
-  { href: "#privacy", label: "الخصوصية" },
+  { href: "/paths", label: "المسارات" },
+  { href: "/assistant", label: "المساعد" },
+  { href: "/ask", label: "اسأل مرشدًا" },
+  { href: "/book", label: "احجز جلسة" },
+  { href: "/#library", label: "المكتبة" },
 ] as const;
 
 export type HeroQuestion = {
@@ -55,56 +57,15 @@ export type PathItem = {
   stations: string[];
 };
 
-export const PATHS: PathItem[] = [
-  {
-    id: "reason",
-    n: "1",
-    title: "أسئلة العقل والوجود",
-    desc: "وجود الله، وأصل الكون، والغاية من الخلق.",
-    hint: "نبدأ بالحجج العقلية الكبرى، بلغة واضحة ومن غير مصطلحات معقّدة.",
-    stations: [
-      "هل يمكن أن يأتي شيءٌ من لا شيء؟",
-      "الإحكام في الكون: مصادفة أم تقدير؟",
-      "إن كان الله موجودًا، فلماذا لا نراه؟",
-    ],
-  },
-  {
-    id: "science",
-    n: "2",
-    title: "العلم والإيمان",
-    desc: "التطور، ونشأة الكون، وحدود المنهج العلمي.",
-    hint: "نفصل بهدوء بين ما يثبته العلم فعلًا، وما يُنسب إليه من قراءات فلسفية.",
-    stations: [
-      "ماذا يستطيع العلم أن يجيب، وماذا لا يستطيع؟",
-      "التطور: ما يقوله العلم، وما يُحمَّل عليه",
-      "هل يتعارض النص مع الاكتشاف؟",
-    ],
-  },
-  {
-    id: "values",
-    n: "3",
-    title: "القيم والتشريع",
-    desc: "المرأة، والحرية، والعقوبات، ومصدر الأخلاق.",
-    hint: "نقرأ النصوص في سياقها، ونعرض أقوال العلماء واختلافهم بأمانة.",
-    stations: [
-      "لماذا نحتاج مرجعًا للأخلاق أصلًا؟",
-      "قضايا المرأة بين النص والتطبيق",
-      "الحرية في الإسلام: معناها وحدودها",
-    ],
-  },
-  {
-    id: "pain",
-    n: "4",
-    title: "حين يكون الألم هو السؤال",
-    desc: "فقدٌ، أو ظلم، أو خيبة، أو صلاةٌ فقدت روحها.",
-    hint: "هنا لا نبدأ بالحجج: نقترح عليك أولًا جلسة هادئة مع مختص يسمعك.",
-    stations: [
-      "ألمك لا يحتاج حجة، بل يحتاج من يسمعه",
-      "لماذا يُبتلى الطيبون؟",
-      "حين تفقد العبادة حلاوتها",
-    ],
-  },
-];
+/** Homepage view of the reading paths; the full content lives in ./paths.ts. */
+export const PATHS: PathItem[] = READING_PATHS.map((p) => ({
+  id: p.id,
+  n: p.n,
+  title: p.title,
+  desc: p.desc,
+  hint: p.hint,
+  stations: p.stations.map((s) => s.title),
+}));
 
 export const JOURNEY = [
   { title: "أخبرنا من أين تبدأ", desc: "أسئلة قليلة في دقيقتين، دون اسم ودون بريد إلكتروني." },
@@ -166,6 +127,7 @@ export const MENTORS = [
   {
     name: "[اسم المرشد]",
     photo: "[صورة المرشد]",
+    kind: "scholar",
     field: "فلسفة الدين ومقارنة الأديان",
     langs: ["العربية", "الفرنسية"],
     tint: "#E8DEC9",
@@ -173,6 +135,7 @@ export const MENTORS = [
   {
     name: "[اسم المرشد]",
     photo: "[صورة المرشد]",
+    kind: "science",
     field: "العلوم الطبيعية والإيمان",
     langs: ["العربية", "الإنجليزية"],
     tint: "#E2E3D3",
@@ -180,6 +143,7 @@ export const MENTORS = [
   {
     name: "[اسم المرشدة]",
     photo: "[صورة المرشدة]",
+    kind: "counselor",
     field: "الإرشاد النفسي والروحي",
     langs: ["العربية", "الفرنسية"],
     tint: "#EADBCF",

@@ -13,9 +13,9 @@ import "@fontsource/scheherazade-new/600.css";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { CursorLight } from "@/components/effects/CursorLight";
-import { Intro } from "@/components/effects/Intro";
 import { ScrollProgress } from "@/components/effects/ScrollProgress";
 import { Providers } from "@/components/providers/Providers";
+import { Footer } from "@/components/sections/Footer";
 import { Navbar } from "@/components/sections/Navbar";
 
 export const metadata: Metadata = {
@@ -39,10 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ar" dir="rtl">
       <body>
         <Providers>
-          <Intro />
           <ScrollProgress />
           <Navbar />
           {children}
+          <Footer />
           <CursorLight />
         </Providers>
         <div aria-hidden="true" className="bg-grain pointer-events-none fixed inset-0 z-[80] opacity-[0.045]" />

@@ -1,7 +1,7 @@
+import { Intro } from "@/components/effects/Intro";
 import { ArchPassage } from "@/components/sections/ArchPassage";
 import { Assistant } from "@/components/sections/Assistant";
 import { FinalCta } from "@/components/sections/FinalCta";
-import { Footer } from "@/components/sections/Footer";
 import { Heritage } from "@/components/sections/Heritage";
 import { Hero } from "@/components/sections/Hero";
 import { Journey } from "@/components/sections/Journey";
@@ -14,6 +14,7 @@ import { QuestionMarquee } from "@/components/sections/QuestionMarquee";
 export default function Home() {
   return (
     <>
+      <Intro />
       <main>
         <Hero />
         <QuestionMarquee />
@@ -27,7 +28,6 @@ export default function Home() {
         <Privacy />
         <FinalCta />
       </main>
-      <Footer />
     </>
   );
 }

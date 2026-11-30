@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { ArrowIcon } from "./Icons";
@@ -21,8 +22,9 @@ type ButtonLinkProps = {
 
 export function ButtonLink({ href, children, variant = "gold", arrow, className }: ButtonLinkProps) {
   const solid = variant === "gold" || variant === "teal";
+  const Anchor = href.startsWith("/") ? Link : "a";
   return (
-    <a
+    <Anchor
       href={href}
       className={cn(
         "group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full px-7 py-4 text-[15.5px] font-medium transition-[background-color,border-color,color,box-shadow] duration-300",
@@ -40,6 +42,6 @@ export function ButtonLink({ href, children, variant = "gold", arrow, className 
       {arrow && (
         <ArrowIcon className="relative h-[18px] w-[18px] transition-transform duration-300 group-hover:-translate-x-1" />
       )}
-    </a>
+    </Anchor>
   );
 }

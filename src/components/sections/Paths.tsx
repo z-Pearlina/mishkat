@@ -159,7 +159,7 @@ export function Paths() {
                       </motion.li>
                     ))}
                   </ol>
-                  <ButtonLink href="#start" variant="gold" arrow className="mt-3">
+                  <ButtonLink href={`/paths/${active.id}/1`} variant="gold" arrow className="mt-3">
                     ابدأ هذا المسار
                   </ButtonLink>
                 </motion.div>

@@ -1,22 +1,23 @@
+import Link from "next/link";
 import { ArchMark } from "../ui/ArchMark";
 
 const COLUMNS = [
   {
-    title: "المنصة",
+    title: "ابدأ",
     links: [
-      { href: "#paths", label: "المسارات" },
-      { href: "#assistant", label: "المساعد" },
-      { href: "#library", label: "المكتبة" },
-      { href: "#mentors", label: "المرشدون" },
+      { href: "/start", label: "اختبار البداية" },
+      { href: "/paths", label: "المسارات" },
+      { href: "/assistant", label: "المساعد" },
+      { href: "/#library", label: "المكتبة" },
     ],
   },
   {
-    title: "عن مِشكاة",
+    title: "تحدّث مع إنسان",
     links: [
-      { href: "#top", label: "من نحن" },
-      { href: "#mentors", label: "ميثاق المرشدين" },
-      { href: "#privacy", label: "الخصوصية" },
-      { href: "#start", label: "تواصل معنا" },
+      { href: "/ask", label: "اسأل مرشدًا دون اسمك" },
+      { href: "/book", label: "احجز جلسة خاصة" },
+      { href: "/ticket", label: "تابع تذكرتك" },
+      { href: "/#privacy", label: "الخصوصية" },
     ],
   },
 ];
@@ -40,9 +41,9 @@ export function Footer() {
                 <ul className="flex flex-col gap-3 text-[15px]">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      <a href={link.href} className="transition-colors duration-300 hover:text-gold-300">
+                      <Link href={link.href} className="transition-colors duration-300 hover:text-gold-300">
                         {link.label}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>

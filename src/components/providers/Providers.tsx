@@ -1,14 +1,27 @@
 "use client";
 
-import { ReactLenis } from "lenis/react";
+import { ReactLenis, useLenis } from "lenis/react";
 import { MotionConfig } from "motion/react";
-import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 import { IntroProvider } from "./IntroProvider";
+
+/** Smooth scrolling keeps its own position, so start each new page at the top. */
+function ScrollToTopOnNavigate() {
+  const lenis = useLenis();
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!lenis || window.location.hash) return;
+    lenis.scrollTo(0, { immediate: true, force: true });
+  }, [lenis, pathname]);
+  return null;
+}
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <ReactLenis root options={{ lerp: 0.09, anchors: true, stopInertiaOnNavigate: true }}>
+        <ScrollToTopOnNavigate />
         <IntroProvider>{children}</IntroProvider>
       </ReactLenis>
     </MotionConfig>

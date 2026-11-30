@@ -1,11 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ASSISTANT_DEMO, ASSISTANT_FEATURES } from "@/lib/content";
 import { EASE_OUT } from "@/lib/utils";
 import { ArchMark } from "../ui/ArchMark";
 import { ArrowIcon, ICONS, ReplayIcon } from "../ui/Icons";
+import { ButtonLink } from "../ui/ButtonLink";
 import { Reveal } from "../ui/Reveal";
 import { SectionHeading } from "../ui/SectionHeading";
 
@@ -98,6 +100,11 @@ export function Assistant() {
           </ul>
           <Reveal as="p" delay={0.3} className="border-s-2 border-gold-500/60 ps-4 font-display text-[19px] text-teal-ink/90">
             المساعد لا يحل محل العلماء؛ إنه باب يقودك إليهم.
+          </Reveal>
+          <Reveal delay={0.35}>
+            <ButtonLink href="/assistant" variant="teal" arrow>
+              جرّب المساعد الآن
+            </ButtonLink>
           </Reveal>
         </div>
 
@@ -245,18 +252,18 @@ export function Assistant() {
                     >
                       <p className="text-[15px] leading-[1.85]">{ASSISTANT_DEMO.handoff}</p>
                       <div className="flex flex-wrap gap-2.5">
-                        <a
-                          href="#mentors"
+                        <Link
+                          href="/book"
                           className="rounded-full bg-teal-ink px-5 py-2.5 text-[14px] text-parchment transition-colors hover:bg-teal-deep"
                         >
                           احجز جلسة خاصة
-                        </a>
-                        <button
-                          type="button"
+                        </Link>
+                        <Link
+                          href="/assistant"
                           className="rounded-full border border-[#C9B999] px-5 py-2.5 text-[14px] text-teal-ink transition-colors hover:bg-parchment"
                         >
                           تابع مع المساعد
-                        </button>
+                        </Link>
                       </div>
                     </motion.div>
                   )}
@@ -264,24 +271,15 @@ export function Assistant() {
               </div>
 
               <div className="border-t border-[#EFE6D4] p-4">
-                <div className="flex items-center gap-2 rounded-full border border-sand bg-parchment p-1.5">
-                  <label htmlFor="ask" className="sr-only">
-                    اكتب سؤالك
-                  </label>
-                  <input
-                    id="ask"
-                    type="text"
-                    placeholder="اكتب سؤالك هنا… لن نسألك عن اسمك"
-                    className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-[15px] text-teal-ink outline-none placeholder:text-muted"
-                  />
-                  <button
-                    type="button"
-                    aria-label="إرسال السؤال"
-                    className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-teal-ink text-parchment transition-colors hover:bg-teal-deep"
-                  >
+                <Link
+                  href="/assistant"
+                  className="group flex items-center gap-2 rounded-full border border-sand bg-parchment p-1.5 transition-colors hover:border-gold-500/60"
+                >
+                  <span className="min-w-0 flex-1 px-4 py-2.5 text-[15px] text-muted">اكتب سؤالك هنا… لن نسألك عن اسمك</span>
+                  <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-teal-ink text-parchment transition-colors group-hover:bg-teal-deep">
                     <ArrowIcon className="h-[18px] w-[18px]" />
-                  </button>
-                </div>
+                  </span>
+                </Link>
               </div>
             </div>
           </div>
