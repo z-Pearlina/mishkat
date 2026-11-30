@@ -8,10 +8,20 @@ import { LIBRARY } from "./library.ts";
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-sonnet-5-5";
 const API_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const API_BASE = (Deno.env.get("ANTHROPIC_BASE_URL") ?? "https://api.anthropic.com").replace(/\/+$/, "");
-const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://z-pearlina.github.io,http://localhost:3000")
+// Sites allowed to call the assistant from a browser. "*" matches letters, digits and dashes,
+// which covers Vercel preview addresses. Override with the ALLOWED_ORIGINS secret.
+const DEFAULT_ORIGINS = [
+  "https://mishkat-jet.vercel.app",
+  "https://mishkat-z-pearlinas-projects.vercel.app",
+  "https://mishkat-*-z-pearlinas-projects.vercel.app",
+  "http://localhost:3000",
+].join(",");
+const ORIGIN_PATTERNS = (Deno.env.get("ALLOWED_ORIGINS") ?? DEFAULT_ORIGINS)
   .split(",")
   .map((o) => o.trim())
-  .filter(Boolean);
+  .filter(Boolean)
+  .map((o) => new RegExp(`^${o.replace(/[.+?^$()|[\]\\{}]/g, "\\$&").replace(/\*/g, "[a-z0-9-]*")}$`, "i"));
+const isAllowedOrigin = (origin: string | null) => !!origin && ORIGIN_PATTERNS.some((re) => re.test(origin));
 const HOURLY_LIMIT = Number(Deno.env.get("ASSISTANT_HOURLY_LIMIT") ?? 20);
 const DAILY_CAP = Number(Deno.env.get("ASSISTANT_DAILY_CAP") ?? 200);
 
@@ -44,18 +54,29 @@ Output format (strict)
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
+/** The project's secret key (new format first, then the legacy service role key). */
+function serverKey() {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}") as Record<string, string>;
+    if (keys.default) return keys.default;
+  } catch {
+    // fall back to the legacy key below
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
+const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", serverKey(), {
   auth: { persistSession: false },
 });
 
 function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = origin && ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    "Access-Control-Allow-Origin": allowed,
+  const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     Vary: "Origin",
   };
+  if (origin && isAllowedOrigin(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
 }
 
 function json(status: number, body: unknown, cors: Record<string, string>) {
@@ -81,15 +102,25 @@ function cleanMessages(input: unknown): ChatMessage[] | null {
   return out;
 }
 
-/** A daily-rotating hash of the caller's address: enough to rate-limit, useless to identify. */
+// Keyed with the project's secret, so a stored hash can't be traced back to an address.
+const hashKey = crypto.subtle.importKey(
+  "raw",
+  new TextEncoder().encode(`mishkat-rate-limit:${serverKey()}`),
+  { name: "HMAC", hash: "SHA-256" },
+  false,
+  ["sign"],
+);
+
+/** A daily-rotating, keyed hash of the caller's address: enough to rate-limit, useless to identify. */
 async function visitorKey(req: Request) {
   const ip =
     req.headers.get("cf-connecting-ip") ??
-    req.headers.get("x-real-ip") ??
-    ((req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown");
+    ((req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown");
   const day = new Date().toISOString().slice(0, 10);
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`mishkat:${day}:${ip}`));
-  return Array.from(new Uint8Array(digest).slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
+  const signature = await crypto.subtle.sign("HMAC", await hashKey, new TextEncoder().encode(`${day}:${ip}`));
+  return Array.from(new Uint8Array(signature).slice(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 Deno.serve(async (req) => {
@@ -98,7 +129,7 @@ Deno.serve(async (req) => {
 
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, cors);
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) return json(403, { error: "origin_not_allowed" }, cors);
+  if (origin && !isAllowedOrigin(origin)) return json(403, { error: "origin_not_allowed" }, cors);
   if (!API_KEY) return json(503, { error: "not_configured" }, cors);
 
   const raw = await req.text();

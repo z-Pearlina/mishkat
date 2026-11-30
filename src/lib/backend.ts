@@ -3,12 +3,17 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * Public Supabase settings. The anon key is designed to be public: every table
- * is locked by row-level security, and visitors can only call the narrow
- * functions defined in supabase/migrations.
+ * Public Supabase settings. The publishable key is designed to be public: every
+ * table is locked by row-level security, and visitors can only call the narrow
+ * functions defined in supabase/migrations. Environment variables override the
+ * defaults (for example to point a local copy at another project).
  */
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const DEFAULT_SUPABASE_URL = "https://hcwfzhtadkurcapiixij.supabase.co";
+const DEFAULT_PUBLISHABLE_KEY = "sb_publishable_Y8UxnDDCtW_7qMLZtlg18w_Fzac7sAp";
+
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || DEFAULT_SUPABASE_URL;
+export const SUPABASE_ANON_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || DEFAULT_PUBLISHABLE_KEY;
 
 export const backendReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const ASSISTANT_URL = backendReady ? `${SUPABASE_URL}/functions/v1/assistant` : "";
