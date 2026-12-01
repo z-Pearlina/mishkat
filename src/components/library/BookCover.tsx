@@ -41,25 +41,28 @@ export function BookCover({
       <svg aria-hidden="true" viewBox="0 0 100 150" className="absolute inset-0 h-full w-full" fill="none" preserveAspectRatio="none">
         <rect x="6" y="6" width="88" height="138" rx="2.5" stroke="currentColor" strokeOpacity="0.35" strokeWidth="0.6" />
         <path
-          d="M17 132V64C17 40 33 26 50 15C67 26 83 40 83 64V132"
+          d="M17 121V64C17 40 33 26 50 15C67 26 83 40 83 64V121"
           stroke="currentColor"
           strokeOpacity="0.55"
           strokeWidth="0.8"
         />
         <path
-          d="M22 132V66C22 46 36 33 50 23C64 33 78 46 78 66V132"
+          d="M22 121V66C22 46 36 33 50 23C64 33 78 46 78 66V121"
           stroke="currentColor"
           strokeOpacity="0.25"
           strokeWidth="0.5"
         />
-        <path d="M17 132H83" stroke="currentColor" strokeOpacity="0.45" strokeWidth="0.6" />
+        <path d="M17 121H83" stroke="currentColor" strokeOpacity="0.45" strokeWidth="0.6" />
         <path d="M50 8.5l1.6 3.1 3.1 1.6-3.1 1.6L50 17.9l-1.6-3.1-3.1-1.6 3.1-1.6z" fill="currentColor" fillOpacity="0.85" />
       </svg>
-      <span className="relative mt-[44%] flex w-[64%] flex-1 flex-col items-center gap-[4cqw] text-center">
-        <span className="font-display text-[10.5cqw] font-bold leading-[1.45] text-[#F6EEDC]">{main}</span>
-        {rest && <span className="font-display text-[6.2cqw] leading-[1.5] text-[#F6EEDC]/80">{rest}</span>}
+      {/* The title sits in the straight, widest part of the arch (y 51 to 121, x 25 to 75),
+          so even a long title stays clear of the arch's lines. */}
+      <span className="absolute inset-x-[25%] bottom-[19.33%] top-[34%] flex flex-col items-center justify-center gap-[3.5cqw] text-center">
+        <span className="font-display text-[9.5cqw] font-bold leading-[1.5] text-[#F6EEDC]">{main}</span>
+        {rest && <span className="font-display text-[5.6cqw] leading-[1.55] text-[#F6EEDC]/80">{rest}</span>}
       </span>
-      <span className="relative mb-[13%] text-[6cqw] leading-none">{author}</span>
+      {/* The author is centred in the band between the arch's base (y 121) and the frame (y 144). */}
+      <span className="absolute inset-x-[8%] bottom-[11.67%] translate-y-1/2 text-center text-[6cqw] leading-[1.3]">{author}</span>
     </span>
   );
 }
