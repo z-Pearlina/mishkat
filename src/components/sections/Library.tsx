@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
+import Link from "next/link";
 import { useRef, type PointerEvent } from "react";
 import { BOOKS, type Book } from "@/lib/content";
 import { useFinePointer } from "@/lib/hooks";
@@ -19,17 +20,17 @@ export function Library() {
             align="start"
             eyebrow="المكتبة"
             title="مكتبةٌ مختارة، لا ركامٌ من الكتب"
-            lead="قراءات مرتّبة بحسب سؤالك ومستواك، من كلاسيكيات التراث إلى الكتابات المعاصرة، ومع كل كتاب ملخّص يساعدك على أن تبدأ."
+            lead="كتبٌ كُتبت لمن يسأل، تُقرأ هنا كاملةً بفصولٍ قصيرة وتُحمَّل بصيغ EPUB وPDF، ومعها دليلٌ إلى كتبٍ أخرى من مصادرها القانونية."
             className="max-w-[640px]"
           />
           <Reveal delay={0.2}>
-            <a
-              href="#library"
+            <Link
+              href="/library"
               className="group inline-flex items-center gap-2 border-b border-teal-ink/70 pb-1 text-[15px] text-teal-ink"
             >
               تصفّح المكتبة كاملة
               <ArrowIcon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-            </a>
+            </Link>
           </Reveal>
         </div>
 
@@ -74,9 +75,9 @@ function BookCover({ book }: { book: Book }) {
   };
 
   return (
-    <a
+    <Link
       ref={ref}
-      href="#library"
+      href={book.href}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       className="group flex flex-col gap-4 [perspective:900px]"
@@ -101,6 +102,6 @@ function BookCover({ book }: { book: Book }) {
         />
       </motion.span>
       <span className="text-[13px] text-muted">{book.tag}</span>
-    </a>
+    </Link>
   );
 }

@@ -7,7 +7,11 @@ import { READING_PATHS } from "./paths";
  * scripts/build-assistant-library.ts). This file stays light: the browser uses it.
  */
 
-export type LibraryBook = { id: string; title: string; author: string; about: string };
+/**
+ * `read`: the id of the book in the site's library when its full text is read there;
+ * `shelf`: its id among the library's books found elsewhere.
+ */
+export type LibraryBook = { id: string; title: string; author: string; about: string; read?: string; shelf?: string };
 
 export const LIBRARY_BOOKS: LibraryBook[] = [
   {
@@ -15,24 +19,28 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
     title: "المنقذ من الضلال",
     author: "أبو حامد الغزالي",
     about: "سيرة فكرية يروي فيها الغزالي أزمة الشك التي مرّ بها، وطريقه منها إلى اليقين.",
+    read: "munqidh",
   },
   {
     id: "book-rihlati",
     title: "رحلتي من الشك إلى الإيمان",
     author: "مصطفى محمود",
     about: "مقالات يروي فيها الكاتب انتقاله من الشك المادي إلى الإيمان.",
+    shelf: "rihlati",
   },
   {
     id: "book-barahin",
     title: "براهين وجود الله",
     author: "سامي عامري",
     about: "عرضٌ للأدلة العقلية والعلمية والفطرية على وجود الله.",
+    shelf: "barahin",
   },
   {
     id: "book-shumoo",
     title: "شموع النهار",
     author: "عبد الله العجيري",
     about: "قراءة نقدية في مقولات الإلحاد الجديد.",
+    shelf: "shumoo",
   },
   {
     id: "book-physics",
@@ -81,6 +89,7 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
     title: "مشكاة الأنوار",
     author: "أبو حامد الغزالي",
     about: "رسالةٌ في تأمل آية النور: «الله نور السماوات والأرض، مثل نوره كمشكاة فيها مصباح».",
+    read: "mishkat-anwar",
   },
   {
     id: "book-kimiya",
@@ -111,6 +120,7 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
     title: "فصل المقال",
     author: "ابن رشد",
     about: "في العلاقة بين الحكمة والشريعة، وأن النظر العقلي الصحيح لا يعارض الشرع: «الحق لا يضاد الحق».",
+    shelf: "fasl",
   },
   {
     id: "book-ibn-kathir",
@@ -129,6 +139,7 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
     title: "الوابل الصيب من الكلم الطيب",
     author: "ابن قيم الجوزية",
     about: "في فضل الذكر وأثره في القلب، وفيه نقولٌ عن شيخه ابن تيمية.",
+    read: "wabil",
   },
   {
     id: "book-ilam",
@@ -147,6 +158,41 @@ export const LIBRARY_BOOKS: LibraryBook[] = [
     title: "الحكم العطائية",
     author: "ابن عطاء الله السكندري",
     about: "حكمٌ قصيرة في السلوك والتعلق بالله.",
+  },
+  {
+    id: "book-hayy",
+    title: "حي بن يقظان",
+    author: "ابن طفيل",
+    about: "رواية فلسفية عن إنسانٍ نشأ وحيدًا على جزيرة فوصل بالتأمل إلى معرفة الخالق، ثم وجد ما وصل إليه موافقًا للوحي.",
+    read: "hayy",
+  },
+  {
+    id: "book-tawhid",
+    title: "رسالة التوحيد",
+    author: "محمد عبده",
+    about: "عرضٌ عقلي لوجود الله وصفاته وحاجة البشر إلى الرسالة وإمكان الوحي، بلغةٍ قريبة من القارئ الحديث.",
+    read: "tawhid",
+  },
+  {
+    id: "book-akhlaq",
+    title: "الأخلاق والسير في مداواة النفوس",
+    author: "ابن حزم الأندلسي",
+    about: "تأملات في النفس والهمّ والصداقة والمحبة وعلاج عيوب الأخلاق، ومنها أن طرد الهمّ غايةٌ يشترك فيها الناس جميعًا.",
+    read: "akhlaq",
+  },
+  {
+    id: "book-arbaun",
+    title: "الأربعون النووية",
+    author: "النووي",
+    about: "اثنان وأربعون حديثًا جامعًا لقواعد الدين: النية، والإيمان والإحسان، والحلال والحرام، والأخلاق.",
+    read: "arbaun",
+  },
+  {
+    id: "book-maqsad",
+    title: "المقصد الأسنى في شرح معاني أسماء الله الحسنى",
+    author: "أبو حامد الغزالي",
+    about: "شرح الأسماء الحسنى وحظّ العبد من كل اسم، وفيه عند اسم «العدل» كلامٌ في الشر والألم.",
+    read: "maqsad",
   },
   {
     id: "book-six-numbers",
@@ -168,7 +214,7 @@ const STATION_REFS: LibraryRef[] = [
 const BOOK_REFS: LibraryRef[] = LIBRARY_BOOKS.map((b) => ({
   id: b.id,
   title: `${b.title}، ${b.author}`,
-  href: null,
+  href: b.read ? `/library/${b.read}` : b.shelf ? `/library#${b.shelf}` : null,
 }));
 
 export const LIBRARY_REFS = new Map<string, LibraryRef>([...STATION_REFS, ...BOOK_REFS].map((r) => [r.id, r]));

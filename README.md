@@ -20,6 +20,7 @@
 | --- | --- | --- |
 | `/start` | Five gentle questions, then a suggested reading path, a way to begin (read, ask the assistant, or talk to a person) and a support note when the visitor says they are carrying a lot | The visitor's browser |
 | `/paths`, `/paths/[path]`, `/paths/[path]/[station]` | A "before you begin" threshold, then four paths of four stations each. Every station moves from night to dawn: an opening verse, verses in the Uthmani script, hadith with their references, sayings of scholars, honest objections with calm answers, pauses to breathe, a du'a, one sentence to carry away, a private journal, and a lamp the reader lights when they finish | The visitor's browser |
+| `/library`, `/library/[book]`, `/library/[book]/[chapter]` | A library of books chosen for people who doubt: eight public-domain classics read in full on the site (short chapters, text size, a night page, the reading place remembered, EPUB, PDF and TXT downloads), and eleven more found elsewhere, through their legal free editions or their publishers. Search, themes, levels and "start from your question" | The visitor's browser |
 | `/assistant` | Chat that answers only from the site's own library, streams its reply, lists the stations and books it drew on, and suggests a human mentor when that would help | Nothing is stored |
 | `/ask` | Write a question to a mentor without a name or account; you get a ticket code | Supabase |
 | `/book` | Request a private session with a scholar, a science mentor or a counselor (preferred gender, language, times, optional contact) | Supabase |
@@ -133,6 +134,22 @@ Setting a monthly spending limit on the API account is a good extra safeguard. F
 - Mishkat does not store conversations with the assistant; each message is sent to the AI provider only to write the reply.
 - Quiz answers, progress, journal notes and saved ticket codes live only in the visitor's browser.
 
+## Library
+
+`/library` holds two kinds of book, listed in `src/lib/books/catalog.ts` (titles, authors, why each book is there, themes, levels, cover colours):
+
+- **Read here.** Eight public-domain classics whose full text comes from the [OpenITI](https://openiti.org) corpus: al-Ghazali's *al-Munqidh min al-Dalal*, *Mishkat al-Anwar* and *al-Maqsad al-Asna*, Ibn Tufayl's *Hayy ibn Yaqzan*, Muhammad Abduh's *Risalat al-Tawhid*, Ibn Hazm's *al-Akhlaq wa-l-Siyar*, al-Nawawi's *Forty Hadith* and Ibn al-Qayyim's *al-Wabil al-Sayyib*. Each is read in short chapters (`/library/[book]/[chapter]`), with a text size, a choice of naskh or modern type, a paper or night page, and the reading place remembered on the device. The covers are drawn by the site; no real covers are used.
+- **Found elsewhere.** Free books link to a legal free edition (Hindawi's public-domain editions, Wikisource, al-Maktaba al-Shamila). Books still under copyright link to a page about the book; the site never hosts or points to a copy of them.
+
+OpenITI publishes its texts under **CC BY-NC-SA 4.0**, so the hosted books and their downloads keep that licence and its attribution on every book page and inside every file. **The site has to stay non-commercial while it hosts them.** The wording of the texts is not edited: the conversion only removes the corpus markup and page markers, joins paragraphs broken by printed page breaks, turns marked Qur'anic quotations into ﴿﴾, and divides each book into chapters. One copy carried a modern editor's material, which is left out: the editor's biography and footnotes in Ibn Hazm's book.
+
+| Step | Command | Output |
+| --- | --- | --- |
+| Convert the OpenITI files to chapters | `OPENITI_DIR=/path/to/clones npm run books:texts` (the repositories to clone are listed at the top of `scripts/build-books.mjs`) | `src/lib/books/texts/*.json`, `src/lib/books/toc.json` |
+| Build the downloads | `npm i --no-save puppeteer-core && CHROME_PATH=/path/to/chrome npm run books:files` | `public/books/*.{epub,pdf,txt}`, `src/lib/books/files.json` |
+
+Without puppeteer-core the EPUB and TXT files are still built and the PDFs are left as they are. To add a book: add its file to `BOOKS` in `scripts/build-books.mjs` (with any chapter rules it needs), its entry to `HOSTED_BOOKS` in `catalog.ts` and its loader to `src/lib/books/index.ts`, then run both commands.
+
 ## Structure
 
 ```
@@ -143,6 +160,7 @@ src/
     assistant/    chat with streaming, sources and hand-off
     effects/      intro curtain, star field, dust canvas, cursor light, progress line
     forms/        anonymous question, session request, ticket lookup
+    library/      catalogue, generated covers, the chapter reader and its settings
     paths/        threshold, path doors, journey overview, station reader, journal and the lamp
     providers/    motion config, smooth scroll, intro state
     sections/     one file per homepage section
@@ -154,15 +172,17 @@ src/
     paths.ts        reading paths: titles, summaries, block types
     stations/       the full text of every station (drafts for review)
     quran.ts        verse lookup; quran-ayat.json holds the quoted verses
+    books/          the library: catalogue, chapter texts, downloads' sizes, reader settings
     library.ts      the books the assistant may cite
     library-text.ts the assistant's library, built from the stations
-    local-store.ts  on-device storage (quiz, progress, journal, tickets)
+    local-store.ts  on-device storage (quiz, progress, journal, tickets, reading places, reader settings)
     backend.ts      Supabase client and shared labels
 supabase/
   migrations/           tables, row-level security and functions
   functions/assistant/  the assistant's server function
 public/assistant-library.txt   the assistant's library, read by the function
-scripts/                regenerates the quoted verses and the assistant's library
+public/books/           EPUB, PDF and TXT downloads of the hosted books
+scripts/                regenerates the quoted verses, the assistant's library and the books
 ```
 
 ## Accessibility and performance
@@ -182,3 +202,4 @@ scripts/                regenerates the quoted verses and the assistant's librar
 ## Credits
 
 - Qur'anic text: the Uthmani script of [The Noble Qur'an Encyclopedia](https://quranenc.com), taken from the [quran-json](https://github.com/risan/quran-json) package (CC BY 4.0)
+- Library texts: the [OpenITI](https://openiti.org) corpus ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)); each book page names the file and the printed edition it comes from

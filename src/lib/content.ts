@@ -5,7 +5,7 @@ export const NAV_LINKS = [
   { href: "/assistant", label: "المساعد" },
   { href: "/ask", label: "اسأل مرشدًا" },
   { href: "/book", label: "احجز جلسة" },
-  { href: "/#library", label: "المكتبة" },
+  { href: "/library", label: "المكتبة" },
 ] as const;
 
 export type HeroQuestion = {
@@ -110,15 +110,17 @@ export type Book = {
   author: string;
   tag: string;
   color: string;
+  /** The book's page in the site's library. */
+  href: string;
 };
 
 export const BOOKS: Book[] = [
-  { title: "المنقذ من الضلال", author: "أبو حامد الغزالي", tag: "سيرة مع الشك", color: "#12302F" },
-  { title: "رحلتي من الشك إلى الإيمان", author: "مصطفى محمود", tag: "سيرة مع الشك", color: "#5A2A27" },
-  { title: "براهين وجود الله", author: "سامي عامري", tag: "العقل والوجود", color: "#24324D" },
-  { title: "شموع النهار", author: "عبد الله العجيري", tag: "الإلحاد الجديد", color: "#5E4A22" },
-  { title: "الفيزياء ووجود الخالق", author: "جعفر شيخ إدريس", tag: "العلم والإيمان", color: "#22403A" },
-  { title: "سابغات", author: "أحمد يوسف السيد", tag: "أسئلة معاصرة", color: "#3A2E48" },
+  { title: "المنقذ من الضلال", author: "أبو حامد الغزالي", tag: "سيرة مع الشك", color: "#12302F", href: "/library/munqidh" },
+  { title: "حي بن يقظان", author: "ابن طفيل", tag: "العقل والوجود", color: "#24324D", href: "/library/hayy" },
+  { title: "مشكاة الأنوار", author: "أبو حامد الغزالي", tag: "النور والمعنى", color: "#0E2236", href: "/library/mishkat-anwar" },
+  { title: "رسالة التوحيد", author: "محمد عبده", tag: "العقل والرسالة", color: "#3B2A1E", href: "/library/tawhid" },
+  { title: "الأخلاق والسير", author: "ابن حزم الأندلسي", tag: "النفس والهمّ", color: "#5A2A27", href: "/library/akhlaq" },
+  { title: "الوابل الصيّب", author: "ابن قيّم الجوزية", tag: "القلب والطمأنينة", color: "#16353A", href: "/library/wabil" },
 ];
 
 export const MENTORS = [

@@ -8,7 +8,7 @@ const COLUMNS = [
       { href: "/start", label: "اختبار البداية" },
       { href: "/paths", label: "المسارات" },
       { href: "/assistant", label: "المساعد" },
-      { href: "/#library", label: "المكتبة" },
+      { href: "/library", label: "المكتبة" },
     ],
   },
   {

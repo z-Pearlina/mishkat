@@ -44,6 +44,12 @@ export function Navbar() {
     return () => cancelAnimationFrame(id);
   }, [detectTheme, pathname]);
 
+  // A page can change its own colour without scrolling (the library reader's night page).
+  useEffect(() => {
+    window.addEventListener("mishkat:nav-theme", detectTheme);
+    return () => window.removeEventListener("mishkat:nav-theme", detectTheme);
+  }, [detectTheme]);
+
   useMotionValueEvent(scrollY, "change", (y) => {
     const previous = scrollY.getPrevious() ?? 0;
     setScrolled(y > 24);

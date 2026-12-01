@@ -63,6 +63,8 @@ export function buildLibraryText(): string {
       ].join("\n");
     }),
   );
-  const books = LIBRARY_BOOKS.map((b) => `[${b.id}] «${b.title}»، ${b.author}: ${b.about}`);
+  const books = LIBRARY_BOOKS.map(
+    (b) => `[${b.id}] «${b.title}»، ${b.author}: ${b.about}${b.read ? " (نصّه كاملٌ في مكتبة مِشكاة، ويمكن تحميله)" : ""}`,
+  );
   return `### محطات المسارات\n\n${[threshold, ...stations].join("\n\n---\n\n")}\n\n### الكتب\n\n${books.join("\n")}`;
 }

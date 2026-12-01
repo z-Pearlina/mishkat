@@ -148,7 +148,37 @@ export function useSavedTickets() {
   return { tickets, add, remove };
 }
 
+/* ---------- Library: where each book was left, and the reader's settings ---------- */
+
+export type ReadingPlace = { chapter: number; chapters: number; ratio: number; at: number };
+type Places = Record<string, ReadingPlace>;
+const NO_PLACES: Places = {};
+
+export function useReadingPlaces() {
+  const [places] = useStored<Places>("reading", NO_PLACES);
+  const save = useCallback((book: string, place: ReadingPlace) => {
+    let current: Places = {};
+    try {
+      current = JSON.parse(read("reading") ?? "{}") as Places;
+    } catch {
+      /* a damaged entry is replaced */
+    }
+    write("reading", { ...current, [book]: place });
+  }, []);
+  return { places, save };
+}
+
+/** How far into a book a place is, from 0 to 1. */
+export const bookShare = (p: ReadingPlace) => Math.min(1, (p.chapter - 1 + p.ratio) / Math.max(1, p.chapters));
+
+export type ReaderPrefs = { size: number; font: "naskh" | "sans"; theme: "paper" | "night" };
+export const DEFAULT_READER: ReaderPrefs = { size: 1, font: "naskh", theme: "paper" };
+
+export function useReaderPrefs() {
+  return useStored<ReaderPrefs>("reader", DEFAULT_READER);
+}
+
 /** Wipes everything Mishkat stored on this device. */
 export function clearLocalData() {
-  ["quiz", "progress", "journal", "tickets"].forEach((key) => write(key, null));
+  ["quiz", "progress", "journal", "tickets", "reading", "reader"].forEach((key) => write(key, null));
 }
