@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { Quote } from "@/lib/paths";
 import { ornate } from "@/lib/utils";
 import { DustField } from "../effects/DustField";
@@ -10,6 +10,12 @@ const HOLE = "M540 900V560C540 420 620 330 720 280C820 330 900 420 900 560V900Z"
 const HOLE_OUTLINE = "M540 900V560C540 420 620 330 720 280C820 330 900 420 900 560V900";
 const HOLE_OUTER = "M516 900V552C516 404 604 306 720 252C836 306 924 404 924 552V900";
 const RAYS = Array.from({ length: 16 }, (_, i) => -84 + i * 11.2);
+
+/** The wall's scale for a scroll progress: 1 at rest, 16 once the reader is through. */
+const scaleAt = (v: number) => {
+  const t = Math.min(1, Math.max(0, v / 0.62));
+  return 1 + 15 * t * t * t;
+};
 
 /**
  * The page's turning point. A night wall with a single lit niche fills the
@@ -20,7 +26,26 @@ export function ArchPassage({ verse }: { verse: Quote }) {
   const outlineRef = useRef<SVGGElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  const frameScale = useTransform(p, [0, 0.62], [1, 16], { ease: (t) => t * t * t });
+  const frameScale = useTransform(p, scaleAt);
+  const wallRef = useRef<HTMLDivElement>(null);
+
+  // Next.js keeps visited pages mounted but hidden (React Activity), so this page can come
+  // back still holding the passage's last frame: the wall at 16×. Chrome fixes the raster
+  // scale of a will-change layer when it creates it, and a wall rebuilt at 16× is drawn
+  // 256 times larger than needed: the page stalls and parts of the wall go missing. The
+  // wall is therefore shown at rest first, and follows the scroll again two frames later.
+  useLayoutEffect(() => {
+    frameScale.set(1);
+    if (wallRef.current) wallRef.current.style.transform = "none";
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => frameScale.set(scaleAt(p.get())));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [frameScale, p]);
 
   // The dark wall is scaled as a whole layer by the graphics card. Only the two gold
   // hairlines are redrawn, inside their own SVG, so they stay thin at any size.
@@ -112,6 +137,7 @@ export function ArchPassage({ verse }: { verse: Quote }) {
               The scale origin is the view box point (720, 640): centred, and 260 units above
               the bottom edge at a scale of min(width/540, height/900). */}
           <motion.div
+            ref={wallRef}
             className="absolute inset-0 will-change-transform"
             style={{ scale: frameScale, transformOrigin: "50% calc(100% - min(48.148vw, 28.889svh))" }}
           >
