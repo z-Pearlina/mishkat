@@ -21,7 +21,7 @@ export default function LibraryPage() {
     minutes: readingMinutes(toc.words),
   }));
   return (
-    <PageShell>
+    <PageShell wide>
       <InnerHero
         eyebrow="المكتبة"
         title="كتبٌ تُقرأ على مهل"

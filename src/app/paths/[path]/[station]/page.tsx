@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StarField } from "@/components/effects/StarField";
 import { StationBody } from "@/components/paths/StationBody";
+import { ReadAlso } from "@/components/paths/ReadAlso";
 import { Journal, StationComplete } from "@/components/paths/StationActions";
 import { Dawn, OpeningDrift } from "@/components/paths/StationScenery";
 import { Rich } from "@/components/ui/Rich";
@@ -163,6 +164,8 @@ async function Station({ params }: Pick<PageProps<"/paths/[path]/[station]">, "p
               ))}
             </ul>
           </section>
+
+          <ReadAlso pathId={path.id} slug={station.slug} />
 
           <section
             data-reveal
