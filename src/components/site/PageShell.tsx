@@ -6,7 +6,7 @@ import { Star8 } from "../ui/Star8";
 /** Daylight page frame for every inner page (under the fixed navbar). */
 export function PageShell({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <main data-nav="light" className={cn("relative min-h-[100svh] bg-parchment pb-28 pt-32 text-teal-ink", className)}>
+    <main data-nav="light" className={cn("relative min-h-[100svh] overflow-x-clip bg-parchment pb-28 pt-32 text-teal-ink", className)}>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_70%_at_50%_0%,rgba(255,236,196,0.75),rgba(244,238,226,0)_70%)]"

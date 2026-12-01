@@ -71,7 +71,7 @@ export function Privacy() {
                   as="li"
                   key={item.title}
                   delay={0.08 * i}
-                  className="flex flex-col gap-3 rounded-[22px] border border-gold-400/15 bg-white/[0.03] p-6 backdrop-blur-[2px] transition-colors duration-500 hover:border-gold-400/40"
+                  className="flex flex-col gap-3 rounded-[22px] border border-gold-400/15 bg-white/[0.03] p-6 transition-colors duration-500 hover:border-gold-400/40"
                 >
                   <Icon className="h-[26px] w-[26px] text-gold-400" strokeWidth={1.5} />
                   <strong className="text-[17px] font-medium text-ivory">{item.title}</strong>

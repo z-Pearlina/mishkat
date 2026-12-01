@@ -1,9 +1,9 @@
 // Mishkat assistant: answers only from the curated library and streams plain text.
 // Secrets (set in Supabase → Edge Functions → Secrets): ANTHROPIC_API_KEY.
-// Optional: ASSISTANT_MODEL, ALLOWED_ORIGINS, ASSISTANT_HOURLY_LIMIT, ASSISTANT_DAILY_CAP, ANTHROPIC_BASE_URL.
+// Optional: ASSISTANT_MODEL, ALLOWED_ORIGINS, ASSISTANT_HOURLY_LIMIT, ASSISTANT_DAILY_CAP, ANTHROPIC_BASE_URL,
+// LIBRARY_URL.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { LIBRARY } from "./library.ts";
 
 const MODEL = Deno.env.get("ASSISTANT_MODEL") ?? "claude-sonnet-5-5";
 const API_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
@@ -22,6 +22,30 @@ const ORIGIN_PATTERNS = (Deno.env.get("ALLOWED_ORIGINS") ?? DEFAULT_ORIGINS)
   .filter(Boolean)
   .map((o) => new RegExp(`^${o.replace(/[.+?^$()|[\]\\{}]/g, "\\$&").replace(/\*/g, "[a-z0-9-]*")}$`, "i"));
 const isAllowedOrigin = (origin: string | null) => !!origin && ORIGIN_PATTERNS.some((re) => re.test(origin));
+// The library is the site's own reading content, published with the site by `npm run assistant:library`.
+// Reading it from there means a change to the paths reaches the assistant with the next site deploy,
+// without redeploying this function. The last good copy is kept for ten minutes, and longer if the
+// site cannot be reached.
+const LIBRARY_URL = Deno.env.get("LIBRARY_URL") ?? "https://mishkat-jet.vercel.app/assistant-library.txt";
+const LIBRARY_TTL_MS = 10 * 60 * 1000;
+let libraryCache: { text: string; at: number } | null = null;
+
+async function loadLibrary(): Promise<string | null> {
+  if (libraryCache && Date.now() - libraryCache.at < LIBRARY_TTL_MS) return libraryCache.text;
+  try {
+    const res = await fetch(LIBRARY_URL, { signal: AbortSignal.timeout(5000) });
+    const text = res.ok ? await res.text() : "";
+    if (text.startsWith("### ")) {
+      libraryCache = { text, at: Date.now() };
+      return text;
+    }
+    console.error("library: unexpected response", res.status);
+  } catch (err) {
+    console.error("library: fetch failed", err);
+  }
+  return libraryCache?.text ?? null;
+}
+
 const HOURLY_LIMIT = Number(Deno.env.get("ASSISTANT_HOURLY_LIMIT") ?? 20);
 const DAILY_CAP = Number(Deno.env.get("ASSISTANT_DAILY_CAP") ?? 200);
 
@@ -36,6 +60,7 @@ How you speak
 What you rely on
 - Your only citable material is the LIBRARY below: the stations of Mishkat's reading paths and a short list of books. Base your answers on it.
 - Never invent verses, hadith, statements of scholars, book titles or statistics, and never present a paraphrase as a quotation. Quote a verse or a hadith only if it appears word for word in the LIBRARY, together with its reference.
+- Verses in the LIBRARY are in the Uthmani script. Copy them exactly, every letter and mark, between ﴿ and ﴾; quote a few words of a verse rather than retyping it from memory.
 - If something important is not covered by the LIBRARY, say honestly that Mishkat's library does not cover it yet, and suggest asking a mentor.
 - When scholars differ, present the main views fairly. Acknowledge the strongest objections honestly. It is fine to say that a question is hard.
 
@@ -153,6 +178,9 @@ Deno.serve(async (req) => {
   if (limitError) console.error("rate limit check failed", limitError.message);
   if (allowed === false) return json(429, { error: "rate_limited" }, cors);
 
+  const library = await loadLibrary();
+  if (!library) return json(503, { error: "library_unavailable" }, cors);
+
   const context =
     typeof payload.context === "string" && /^[a-z]+(-\d+)?$/.test(payload.context)
       ? `The user opened the assistant from Mishkat item "${payload.context}". Take that into account if relevant.`
@@ -172,7 +200,7 @@ Deno.serve(async (req) => {
       stream: true,
       system: [
         { type: "text", text: SYSTEM_PROMPT },
-        { type: "text", text: `<library>\n${LIBRARY}\n</library>`, cache_control: { type: "ephemeral" } },
+        { type: "text", text: `<library>\n${library}\n</library>`, cache_control: { type: "ephemeral" } },
         ...(context ? [{ type: "text", text: context }] : []),
       ],
       messages,

@@ -2,6 +2,8 @@
 
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
+import type { Quote } from "@/lib/paths";
+import { ornate } from "@/lib/utils";
 import { DustField } from "../effects/DustField";
 
 const HOLE = "M540 900V560C540 420 620 330 720 280C820 330 900 420 900 560V900Z";
@@ -13,24 +15,26 @@ const RAYS = Array.from({ length: 16 }, (_, i) => -84 + i * 11.2);
  * The page's turning point. A night wall with a single lit niche fills the
  * screen; scrolling walks the reader through the niche into the daylight.
  */
-export function ArchPassage() {
+export function ArchPassage({ verse }: { verse: Quote }) {
   const ref = useRef<HTMLElement>(null);
-  const wallRef = useRef<SVGGElement>(null);
+  const outlineRef = useRef<SVGGElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
   const frameScale = useTransform(p, [0, 0.62], [1, 16], { ease: (t) => t * t * t });
 
-  // Scale inside the SVG, not with CSS, so the gold outline stays a hairline at any size.
+  // The dark wall is scaled as a whole layer by the graphics card. Only the two gold
+  // hairlines are redrawn, inside their own SVG, so they stay thin at any size.
   const applyScale = (s: number) => {
-    wallRef.current?.setAttribute("transform", `translate(720 640) scale(${s.toFixed(4)}) translate(-720 -640)`);
+    outlineRef.current?.setAttribute("transform", `translate(720 640) scale(${s.toFixed(4)}) translate(-720 -640)`);
   };
   useMotionValueEvent(frameScale, "change", applyScale);
   useEffect(() => {
-    wallRef.current?.setAttribute(
+    outlineRef.current?.setAttribute(
       "transform",
       `translate(720 640) scale(${frameScale.get().toFixed(4)}) translate(-720 -640)`,
     );
   }, [frameScale]);
+  const outlineOpacity = useTransform(p, [0.3, 0.5], [1, 0]);
   const frameOpacity = useTransform(p, [0.5, 0.64], [1, 0]);
   const captionOpacity = useTransform(p, [0, 0.14], [1, 0]);
   const captionY = useTransform(p, [0, 0.14], [0, -40]);
@@ -50,10 +54,12 @@ export function ArchPassage() {
       <div className="passage-sticky sticky top-0 h-[100svh] overflow-hidden">
         {/* Daylight beyond the niche */}
         <div data-nav="light" className="absolute inset-0 bg-parchment">
+          {/* Drawn small and scaled up: soft rays don't need the detail, and a
+              smaller layer is far lighter for a phone to move. */}
           <motion.div
             aria-hidden="true"
-            className="absolute left-1/2 top-[88%] h-[230vmax] w-[230vmax] -translate-x-1/2 -translate-y-1/2"
-            style={{ rotate: raysRotate }}
+            className="absolute left-1/2 top-[88%] h-[60vmax] w-[60vmax] -translate-x-1/2 -translate-y-1/2"
+            style={{ rotate: raysRotate, scale: 3.83 }}
           >
             <svg viewBox="0 0 200 200" className="h-full w-full">
               {RAYS.map((deg) => (
@@ -85,13 +91,13 @@ export function ArchPassage() {
             focusY={0.75}
           />
           <motion.div
-            className="passage-verse absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center gap-5 px-6 text-center"
+            className="passage-verse reveal-soft absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center gap-5 px-6 text-center"
             style={{ opacity: verseOpacity, y: verseY, filter: verseBlur }}
           >
             <p className="max-w-[820px] font-quran text-[clamp(2.1rem,4.6vw,3.8rem)] leading-[1.8] text-teal-ink">
-              ﴿ سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ ﴾
+              {ornate(verse.text)}
             </p>
-            <p className="text-sm text-gold-700">فصّلت: 53</p>
+            <p className="text-sm text-gold-700">{verse.ref}</p>
           </motion.div>
         </div>
 
@@ -102,10 +108,24 @@ export function ArchPassage() {
           style={{ opacity: frameOpacity }}
         >
           {/* The view box hugs the niche and sits on the bottom edge, so the niche keeps the
-              same proportions on every screen; the oversized wall fills whatever is left. */}
-          <svg viewBox="450 0 540 900" preserveAspectRatio="xMidYMax meet" className="h-full w-full overflow-visible">
-            <g ref={wallRef}>
+              same proportions on every screen; the oversized wall fills whatever is left.
+              The scale origin is the view box point (720, 640): centred, and 260 units above
+              the bottom edge at a scale of min(width/540, height/900). */}
+          <motion.div
+            className="absolute inset-0 will-change-transform"
+            style={{ scale: frameScale, transformOrigin: "50% calc(100% - min(48.148vw, 28.889svh))" }}
+          >
+            <svg viewBox="450 0 540 900" preserveAspectRatio="xMidYMax meet" className="h-full w-full overflow-visible">
               <path fill="#0D2025" fillRule="evenodd" d={`M-9000 -9000H10440V9900H-9000Z ${HOLE}`} />
+            </svg>
+          </motion.div>
+          <motion.svg
+            viewBox="450 0 540 900"
+            preserveAspectRatio="xMidYMax meet"
+            className="absolute inset-0 h-full w-full overflow-visible"
+            style={{ opacity: outlineOpacity }}
+          >
+            <g ref={outlineRef}>
               <path
                 d={HOLE_OUTLINE}
                 fill="none"
@@ -122,7 +142,7 @@ export function ArchPassage() {
                 vectorEffect="non-scaling-stroke"
               />
             </g>
-          </svg>
+          </motion.svg>
         </motion.div>
 
         {/* Pinned just above the niche's tip. The tip stands 620 view-box units above the

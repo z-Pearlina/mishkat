@@ -81,8 +81,8 @@ export function Navbar() {
             "border-b transition-[background-color,border-color] duration-500",
             scrolled || open
               ? light
-                ? "border-teal-ink/10 bg-parchment/80 backdrop-blur-xl"
-                : "border-gold-400/10 bg-night-900/70 backdrop-blur-xl"
+                ? "border-teal-ink/10 bg-parchment/95 md:bg-parchment/80 md:backdrop-blur-xl"
+                : "border-gold-400/10 bg-night-900/95 md:bg-night-900/70 md:backdrop-blur-xl"
               : "border-transparent bg-transparent",
           )}
         >
@@ -175,7 +175,7 @@ export function Navbar() {
         {open && (
           <motion.div
             id="mobile-menu"
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-night-900/95 px-6 pb-10 pt-28 backdrop-blur-2xl md:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-night-900/[0.97] px-6 pb-10 pt-28 md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

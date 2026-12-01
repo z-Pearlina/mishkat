@@ -4,7 +4,8 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ASSISTANT_DEMO, ASSISTANT_FEATURES } from "@/lib/content";
-import { EASE_OUT } from "@/lib/utils";
+import type { Quote } from "@/lib/paths";
+import { EASE_OUT, ornate } from "@/lib/utils";
 import { ArchMark } from "../ui/ArchMark";
 import { ArrowIcon, ICONS, ReplayIcon } from "../ui/Icons";
 import { ButtonLink } from "../ui/ButtonLink";
@@ -57,7 +58,7 @@ function useConversation(active: boolean, run: number) {
   return { stage, words };
 }
 
-export function Assistant() {
+export function Assistant({ demoVerse }: { demoVerse: Quote }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const inView = useInView(cardRef, { once: true, amount: 0.45 });
   const reduced = useReducedMotion();
@@ -69,6 +70,7 @@ export function Assistant() {
 
   return (
     <section
+      data-animated
       id="assistant"
       data-nav="light"
       className="relative overflow-hidden bg-parchment px-5 pb-32 pt-24 text-teal-ink md:px-8"
@@ -224,8 +226,8 @@ export function Assistant() {
                               animate={{ opacity: 1, scale: 1 }}
                               transition={{ type: "spring", stiffness: 380, damping: 22 }}
                             >
-                              <span className="font-quran text-[16px] text-teal-ink">{ASSISTANT_DEMO.verse}</span>
-                              {ASSISTANT_DEMO.verseRef}
+                              <span className="font-quran text-[16px] text-teal-ink">{ornate(demoVerse.text)}</span>
+                              {demoVerse.ref}
                             </motion.span>
                             <motion.span
                               className="inline-flex items-center rounded-full border border-[#E2D4B8] bg-paper px-3.5 py-1.5 text-[13px] text-body"

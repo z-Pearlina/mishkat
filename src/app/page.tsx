@@ -10,6 +10,7 @@ import { Mentors } from "@/components/sections/Mentors";
 import { Paths } from "@/components/sections/Paths";
 import { Privacy } from "@/components/sections/Privacy";
 import { QuestionMarquee } from "@/components/sections/QuestionMarquee";
+import { verse } from "@/lib/quran";
 
 export default function Home() {
   return (
@@ -21,8 +22,8 @@ export default function Home() {
         <Heritage />
         <Paths />
         <Journey />
-        <ArchPassage />
-        <Assistant />
+        <ArchPassage verse={verse("41:53", [1, 11])} />
+        <Assistant demoVerse={verse("21:35", [5, 8])} />
         <Library />
         <Mentors />
         <Privacy />

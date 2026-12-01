@@ -8,7 +8,7 @@
 
 مِشكاة منصة موجّهة لمن يحمل شكوكًا أو أسئلة دينية ويبحث عن الحقيقة بصدق. تجمع مسارات قراءة مرتّبة حسب نوع السؤال، ومساعدًا ذكيًا يجيب من مكتبة موثقة ويذكر مصادره، ومرشدين ومختصين نفسيين يمكن التحدث معهم في جلسات خاصة، مع خصوصية كاملة ودون تسجيل إجباري.
 
-الاسم مأخوذ من آية النور: ﴿ مَثَلُ نُورِهِ كَمِشْكَاةٍ فِيهَا مِصْبَاحٌ ﴾، والمشكاة هي الكوّة التي يوضع فيها السراج.
+الاسم مأخوذ من آية النور: ﴿ مَثَلُ نُورِهِۦ كَمِشۡكَوٰةٖ فِيهَا مِصۡبَاحٌ ﴾، والمشكاة كوّةٌ في الجدار يوضع فيها السراج: لا تصنع النور، بل تحفظه وتجمع ضوءه.
 
 > نسخة تجريبية تعمل فعليًا: اختبار البداية، ومسارات القراءة مع حفظ التقدّم، والمساعد الذكي، والأسئلة المجهولة، وطلب الجلسات، ومتابعة التذاكر، ولوحة المشرفين. نصوص المسارات مسودات للتجربة، وستُراجع علميًا قبل الإطلاق.
 
@@ -19,7 +19,7 @@
 | Page | What it does | Where its data lives |
 | --- | --- | --- |
 | `/start` | Five gentle questions, then a suggested reading path, a way to begin (read, ask the assistant, or talk to a person) and a support note when the visitor says they are carrying a lot | The visitor's browser |
-| `/paths`, `/paths/[path]`, `/paths/[path]/[station]` | Four paths of three short stations each, with verses, sources, a private journal per station and "I finished this station" progress | The visitor's browser |
+| `/paths`, `/paths/[path]`, `/paths/[path]/[station]` | A "before you begin" threshold, then four paths of four stations each. Every station moves from night to dawn: an opening verse, verses in the Uthmani script, hadith with their references, sayings of scholars, honest objections with calm answers, pauses to breathe, a du'a, one sentence to carry away, a private journal, and a lamp the reader lights when they finish | The visitor's browser |
 | `/assistant` | Chat that answers only from the site's own library, streams its reply, lists the stations and books it drew on, and suggests a human mentor when that would help | Nothing is stored |
 | `/ask` | Write a question to a mentor without a name or account; you get a ticket code | Supabase |
 | `/book` | Request a private session with a scholar, a science mentor or a counselor (preferred gender, language, times, optional contact) | Supabase |
@@ -46,6 +46,25 @@ The homepage tells one story: **from night to dawn**. It opens on a starlit nigh
 | Final call | A lit doorway with drifting gold dust and magnetic buttons |
 
 Global touches: Lenis smooth scrolling, a navbar that hides on scroll down and switches between night and day styling depending on the section under it, a cursor light on dark sections, a gold reading-progress line and a subtle film grain.
+
+## Reading paths
+
+The paths are the heart of the site, so they are written to be read slowly. Each path is a door on `/paths` (an arch of night sky with the path's verse and a small constellation that lights up as stations are read). A path's page draws its stations as a journey along a thread of light. A station opens at night with its verse, passes through a dawn as the reader scrolls, and ends with a lamp to light.
+
+| Piece | Where |
+| --- | --- |
+| Titles, summaries and reading times (small, used in the browser) | `src/lib/paths.ts` |
+| The full text of every station, the threshold and the path verses (read on the server only) | `src/lib/stations/` (`reason.ts`, `science.ts`, `values.ts`, `pain.ts`) |
+| Block types | `lead`, `p`, `h`, `verse`, `hadith`, `quote`, `list`, `note`, `objection`, `pause`, `dua` (see `src/lib/paths.ts`) |
+
+**Verses are never typed by hand.** Content calls `verse("52:35-36")` for whole verses, `verse("2:260", [1, 16])` for a few words of one, and `q("2:186", [5, 6])` for a phrase inside a sentence. The text comes from `src/lib/quran-ayat.json`, which holds only the verses the site quotes. After adding a verse anywhere in `src/`, regenerate it:
+
+```bash
+npm install --no-save quran-json@3.1.2   # large, so not a project dependency
+npm run quran:verses
+```
+
+Every hadith carries its collection and number, and every saying its author and book. They were checked against published sources, and the paths stay marked as drafts until qualified scholars review them.
 
 ## Stack
 
@@ -79,7 +98,7 @@ Visitors never touch the tables. They can only call three narrow database functi
 | --- | --- |
 | Tables, security rules and functions | [`supabase/migrations`](supabase/migrations) (already applied to the project, in order) |
 | The assistant | [`supabase/functions/assistant`](supabase/functions/assistant) (deployed as `assistant`, JWT check off because visitors are anonymous; it checks the site's address and rate-limits instead) |
-| What the assistant may cite | `supabase/functions/assistant/library.ts`, generated from `src/lib/paths.ts` and `src/lib/library.ts` |
+| What the assistant may cite | `public/assistant-library.txt`, generated from `src/lib/stations` and `src/lib/library.ts` and published with the site; the function reads it from the live site |
 
 ### Finishing the setup
 
@@ -94,15 +113,16 @@ Visitors never touch the tables. They can only call three narrow database functi
 
 ### Changing things later
 
-- **Path or book content:** edit `src/lib/paths.ts` or `src/lib/library.ts`, run `npm run assistant:library`, then redeploy the function so the assistant cites the new text:
+- **Path or book content:** edit `src/lib/stations` (or `src/lib/paths.ts` for titles, `src/lib/library.ts` for books), run `npm run quran:verses` if you quoted a new verse, then `npm run assistant:library`, and push. The assistant reads its library from the live site, so it cites the new text after the deploy, with no function redeploy (it keeps a copy for up to ten minutes).
+- **The assistant's code** (`supabase/functions/assistant/index.ts`): redeploy it after a change:
 
   ```bash
   npx supabase login
-  npx supabase functions deploy assistant --project-ref hcwfzhtadkurcapiixij
+  npx supabase functions deploy assistant --project-ref hcwfzhtadkurcapiixij --no-verify-jwt
   ```
 
 - **Database changes:** add a new file to `supabase/migrations` and run it in the SQL Editor (or `npx supabase link --project-ref hcwfzhtadkurcapiixij` then `npx supabase db push`).
-- **Optional function secrets:** `ASSISTANT_MODEL`, `ASSISTANT_HOURLY_LIMIT` (per visitor, default 20), `ASSISTANT_DAILY_CAP` (whole site, default 200) and `ALLOWED_ORIGINS` (comma-separated; `*` matches letters, digits and dashes).
+- **Optional function secrets:** `ASSISTANT_MODEL`, `ASSISTANT_HOURLY_LIMIT` (per visitor, default 20), `ASSISTANT_DAILY_CAP` (whole site, default 200), `ALLOWED_ORIGINS` (comma-separated; `*` matches letters, digits and dashes) and `LIBRARY_URL` (where the function reads its library; defaults to the production site).
 
 Setting a monthly spending limit on the API account is a good extra safeguard. Free Supabase projects can be paused after a period of inactivity, so open the dashboard before a demo.
 
@@ -123,29 +143,34 @@ src/
     assistant/    chat with streaming, sources and hand-off
     effects/      intro curtain, star field, dust canvas, cursor light, progress line
     forms/        anonymous question, session request, ticket lookup
-    paths/        path index, overview, station reader, journal and progress
+    paths/        threshold, path doors, journey overview, station reader, journal and the lamp
     providers/    motion config, smooth scroll, intro state
     sections/     one file per homepage section
-    site/         shared inner-page layout
+    site/         shared inner-page layout, page verses and steps
     start/        onboarding questions and result
-    ui/           buttons, reveals, word-by-word text, eight-pointed star, icons
+    ui/           buttons, reveals, word-by-word text, Qur'anic phrases in running text, eight-pointed star, icons
   lib/
     content.ts      homepage copy
-    paths.ts        reading paths and stations (drafts for review)
-    library.ts      what the assistant may cite
+    paths.ts        reading paths: titles, summaries, block types
+    stations/       the full text of every station (drafts for review)
+    quran.ts        verse lookup; quran-ayat.json holds the quoted verses
+    library.ts      the books the assistant may cite
+    library-text.ts the assistant's library, built from the stations
     local-store.ts  on-device storage (quiz, progress, journal, tickets)
     backend.ts      Supabase client and shared labels
 supabase/
   migrations/           tables, row-level security and functions
   functions/assistant/  the assistant's server function
-scripts/                regenerates the assistant's library
+public/assistant-library.txt   the assistant's library, read by the function
+scripts/                regenerates the quoted verses and the assistant's library
 ```
 
 ## Accessibility and performance
 
 - Right-to-left Arabic layout (`<html lang="ar" dir="rtl">`), semantic sections, real buttons, links and form labels, visible focus rings
 - `prefers-reduced-motion` is respected: the intro is skipped, smooth scrolling and the zoom passage are turned off, and content appears without movement
-- Canvas animations pause when off screen, and pages are prerendered so they open fast
+- Canvas animations and looping decorations pause when off screen, and pages are prerendered so they open fast
+- Built for phones: animations move only opacity and transforms; on touch screens and narrow windows the blurred entrances, film grain, a second star layer and slow decorative rotations are switched off, and the dust canvas draws at a lower resolution and frame rate. Scroll entrances on reading pages need no script per paragraph: one observer plays them all. With a phone profile (4× CPU slowdown) in Chrome, scrolling the homepage went from about 41 ms to about 22 ms per frame, and the reading pages hold about 17 ms (60 frames a second)
 
 ## To do before launch
 
@@ -153,3 +178,7 @@ scripts/                regenerates the assistant's library
 - Replace the mentor placeholders (`[اسم المرشد]`, `[صورة المرشد]`) with real, consenting mentors
 - Recruit mentors and counselors, agree on response times, and add each one to `public.admins`
 - Grow the assistant's library with reviewed sources
+
+## Credits
+
+- Qur'anic text: the Uthmani script of [The Noble Qur'an Encyclopedia](https://quranenc.com), taken from the [quran-json](https://github.com/risan/quran-json) package (CC BY 4.0)

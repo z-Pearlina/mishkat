@@ -4,8 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { useQuizResult, type LearningMode, type QuizResult } from "@/lib/local-store";
-import { getPath, READING_PATHS, type PathId } from "@/lib/paths";
-import { cn, EASE_OUT } from "@/lib/utils";
+import { getPath, READING_PATHS, type PathId, type Quote } from "@/lib/paths";
+import { cn, EASE_OUT, ornate } from "@/lib/utils";
 import { DustField } from "../effects/DustField";
 import { StarField } from "../effects/StarField";
 import { ArrowIcon } from "../ui/Icons";
@@ -96,7 +96,14 @@ function computeResult(answers: number[]): QuizResult {
 
 type Phase = "intro" | "questions" | "result";
 
-export function Quiz() {
+type QuizProps = {
+  /** Shown on the first screen: there is more than one way to Him. */
+  call: Quote;
+  /** Each path's verse, shown with the result. */
+  verses: Record<PathId, Quote>;
+};
+
+export function Quiz({ call, verses }: QuizProps) {
   const [stored, setStored] = useQuizResult();
   const [phase, setPhase] = useState<Phase>("intro");
   const [step, setStep] = useState(0);
@@ -141,9 +148,9 @@ export function Quiz() {
             <motion.section
               key="intro"
               className="flex flex-col items-center gap-7 text-center"
-              initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -16, filter: "blur(8px)" }}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.8, ease: EASE_OUT }}
             >
               <Lamp />
@@ -154,6 +161,13 @@ export function Quiz() {
               <p className="max-w-[520px] text-[17px] font-light leading-[2] text-mist">
                 لا نسألك عن اسمك، ولا نرسل إجاباتك إلى أي مكان. تبقى النتيجة على جهازك وحدك، ويمكنك حذفها متى شئت.
               </p>
+              <figure className="flex max-w-[520px] flex-col items-center gap-1.5">
+                <blockquote className="font-quran text-[clamp(1.4rem,3.2vw,1.85rem)] leading-[1.9] text-gold-200">{ornate(call.text)}</blockquote>
+                <figcaption className="text-[12px] text-gold-400/70">{call.ref}</figcaption>
+                <p className="mt-1 text-[14.5px] leading-[1.9] text-mist-deep">
+                  «سُبُلنا» بالجمع: الطرق إليه كثيرة، ولكل سائلٍ بابٌ يشبهه.
+                </p>
+              </figure>
               <div className="flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
@@ -180,9 +194,9 @@ export function Quiz() {
             <motion.section
               key={`q-${step}`}
               className="flex w-full flex-col gap-8"
-              initial={{ opacity: 0, x: -40, filter: "blur(8px)" }}
-              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, x: 40, filter: "blur(8px)" }}
+              initial={{ opacity: 0, x: -40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 40 }}
               transition={{ duration: 0.5, ease: EASE_OUT }}
             >
               <div className="flex items-center justify-between gap-4">
@@ -256,13 +270,13 @@ export function Quiz() {
           {phase === "result" && result && (
             <motion.section
               key="result"
-              initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.9, ease: EASE_OUT }}
               className="w-full"
             >
-              <ResultView result={result} onRestart={restart} />
+              <ResultView result={result} onRestart={restart} verses={verses} />
             </motion.section>
           )}
         </AnimatePresence>
@@ -280,8 +294,17 @@ function Lamp() {
   );
 }
 
-function ResultView({ result, onRestart }: { result: QuizResult; onRestart: () => void }) {
+function ResultView({
+  result,
+  onRestart,
+  verses,
+}: {
+  result: QuizResult;
+  onRestart: () => void;
+  verses: Record<PathId, Quote>;
+}) {
   const path = getPath(result.path) ?? READING_PATHS[0];
+  const pathVerse = verses[path.id];
   const second = result.second ? getPath(result.second) : null;
   const firstStation = `/paths/${path.id}/1`;
 
@@ -294,19 +317,51 @@ function ResultView({ result, onRestart }: { result: QuizResult; onRestart: () =
 
   return (
     <div className="flex flex-col items-center gap-8 text-center">
-      <Lamp />
+      {/* The lamp catches: a small light swells and a ring of it spreads once. */}
+      <span className="relative flex h-20 w-20 items-center justify-center">
+        <motion.span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full border border-gold-300/70"
+          initial={{ opacity: 0.8, scale: 0.4 }}
+          animate={{ opacity: 0, scale: 2.6 }}
+          transition={{ duration: 1.8, ease: EASE_OUT, delay: 0.25 }}
+        />
+        <motion.span
+          className="block"
+          initial={{ opacity: 0, scale: 0.25 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, ease: EASE_OUT }}
+        >
+          <Lamp />
+        </motion.span>
+      </span>
       <p className="text-sm text-gold-400">مسارك المقترح</p>
       <h1 className="font-display text-[clamp(2.4rem,5.5vw,4rem)] font-bold leading-[1.25] text-ivory">{path.title}</h1>
+      <motion.figure
+        className="flex flex-col items-center gap-1"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.35 }}
+      >
+        <blockquote className="font-quran text-[clamp(1.5rem,3.4vw,2rem)] leading-[1.9] text-gold-200">{ornate(pathVerse.text)}</blockquote>
+        <figcaption className="text-[12px] text-gold-400/70">{pathVerse.ref}</figcaption>
+      </motion.figure>
       <p className="max-w-[560px] text-[17px] font-light leading-[2] text-mist">{path.hint}</p>
 
       <ol className="flex w-full max-w-[520px] flex-col text-start">
         {path.stations.map((s, i) => (
-          <li key={s.slug} className="flex items-center gap-4 border-b border-gold-400/15 py-4">
+          <motion.li
+            key={s.slug}
+            className="flex items-center gap-4 border-b border-gold-400/15 py-4"
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.5 + i * 0.09 }}
+          >
             <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-gold-400/50 text-[13px] text-gold-300">
               {i + 1}
             </span>
             <span className="text-[16px] text-[#E4DCCB]">{s.title}</span>
-          </li>
+          </motion.li>
         ))}
       </ol>
 

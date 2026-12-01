@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { backendReady, getSupabase, MENTOR_KINDS } from "@/lib/backend";
 import { useSavedTickets } from "@/lib/local-store";
-import { cn } from "@/lib/utils";
+import { cn, delay } from "@/lib/utils";
 import { ArrowIcon } from "../ui/Icons";
 import { Star8 } from "../ui/Star8";
 import { BackendNotice, TicketIssued } from "./TicketIssued";
@@ -52,7 +52,7 @@ function Chips<T extends string>({
 
 function Field({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div data-reveal className="flex flex-col gap-2">
       <label htmlFor={htmlFor} className="text-[15px] font-medium text-teal-ink">
         {label}
       </label>
@@ -125,19 +125,27 @@ export function BookForm() {
     <form onSubmit={submit} className="mx-auto flex max-w-[760px] flex-col gap-8" noValidate>
       {!backendReady && <BackendNotice />}
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset data-reveal className="flex flex-col gap-3">
         <legend className="mb-3 text-[15px] font-medium text-teal-ink">مع من تودّ أن تتحدث؟</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {MENTOR_KINDS.map((k) => (
             <label
               key={k.id}
               className={cn(
-                "flex cursor-pointer flex-col gap-2 rounded-[22px] border p-5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-500",
-                kind === k.id ? "border-teal-ink bg-teal-ink text-parchment" : "border-sand bg-paper text-teal-ink hover:border-gold-500/60",
+                "group flex cursor-pointer flex-col gap-2 rounded-[22px] border p-5 transition-[background-color,border-color,color,box-shadow] duration-500 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-500",
+                kind === k.id
+                  ? "border-teal-ink bg-teal-ink text-parchment shadow-[0_24px_50px_-30px_rgba(18,48,47,0.9)]"
+                  : "border-sand bg-paper text-teal-ink hover:border-gold-500/60",
               )}
             >
               <input type="radio" name="kind" value={k.id} checked={kind === k.id} onChange={() => setKind(k.id)} className="sr-only" />
-              <Star8 size={26} className={kind === k.id ? "text-gold-300" : "text-gold-700"} />
+              <Star8
+                size={26}
+                className={cn(
+                  "transition-transform duration-700",
+                  kind === k.id ? "rotate-45 text-gold-300" : "text-gold-700 group-hover:rotate-45",
+                )}
+              />
               <span className="font-display text-[19px] font-bold">{k.label}</span>
               <span className={cn("text-[13.5px] leading-[1.8]", kind === k.id ? "text-parchment/80" : "text-muted")}>{k.desc}</span>
             </label>
@@ -145,7 +153,7 @@ export function BookForm() {
         </div>
       </fieldset>
 
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+      <div data-reveal style={delay(0.06)} className="grid grid-cols-1 gap-8 sm:grid-cols-2">
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-3 text-[15px] font-medium text-teal-ink">تفضّل الحديث مع</legend>
           <Chips name="gender" options={GENDERS} value={gender} onChange={setGender} />
@@ -164,7 +172,7 @@ export function BookForm() {
             setTimes(e.target.value.slice(0, 200));
             if (error) setError(null);
           }}
-          className="rounded-[18px] border border-sand bg-paper px-5 py-3.5 text-[16px] text-teal-ink outline-none transition-colors focus:border-gold-500"
+          className="rounded-[18px] border border-sand bg-paper px-5 py-3.5 text-[16px] text-teal-ink outline-none transition-[border-color,box-shadow] duration-300 focus:border-gold-500 focus:shadow-[0_0_0_4px_rgba(201,164,94,0.14)]"
         />
       </Field>
 
@@ -174,7 +182,7 @@ export function BookForm() {
           value={topic}
           onChange={(e) => setTopic(e.target.value.slice(0, 1000))}
           rows={4}
-          className="resize-y rounded-[18px] border border-sand bg-paper px-5 py-3.5 text-[16px] leading-[1.9] text-teal-ink outline-none transition-colors focus:border-gold-500"
+          className="resize-y rounded-[18px] border border-sand bg-paper px-5 py-3.5 text-[16px] leading-[1.9] text-teal-ink outline-none transition-[border-color,box-shadow] duration-300 focus:border-gold-500 focus:shadow-[0_0_0_4px_rgba(201,164,94,0.14)]"
         />
       </Field>
 
@@ -188,7 +196,7 @@ export function BookForm() {
           dir="auto"
           value={contact}
           onChange={(e) => setContact(e.target.value.slice(0, 200))}
-          className="rounded-[18px] border border-sand bg-paper px-5 py-3.5 text-[16px] text-teal-ink outline-none transition-colors focus:border-gold-500"
+          className="rounded-[18px] border border-sand bg-paper px-5 py-3.5 text-[16px] text-teal-ink outline-none transition-[border-color,box-shadow] duration-300 focus:border-gold-500 focus:shadow-[0_0_0_4px_rgba(201,164,94,0.14)]"
         />
       </Field>
 
@@ -201,10 +209,11 @@ export function BookForm() {
       <button
         type="submit"
         disabled={sending}
-        className="inline-flex items-center justify-center gap-2.5 self-start rounded-full bg-teal-ink px-8 py-4 text-[16px] text-parchment transition-colors enabled:hover:bg-teal-deep disabled:opacity-60"
+        data-reveal
+        className="group inline-flex items-center justify-center gap-2.5 self-start rounded-full bg-teal-ink px-8 py-4 text-[16px] text-parchment transition-colors enabled:hover:bg-teal-deep disabled:opacity-60"
       >
         {sending ? "جارٍ الإرسال…" : "أرسل طلب الجلسة"}
-        {!sending && <ArrowIcon className="h-[18px] w-[18px]" />}
+        {!sending && <ArrowIcon className="h-[18px] w-[18px] transition-transform duration-300 group-hover:-translate-x-1" />}
       </button>
     </form>
   );

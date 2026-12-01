@@ -80,7 +80,7 @@ export function TicketLookup() {
     <div className="mx-auto flex max-w-[720px] flex-col gap-8">
       {!backendReady && <BackendNotice />}
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row">
+      <form data-reveal onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="ticket-code" className="sr-only">
           رمز التذكرة
         </label>
@@ -92,7 +92,7 @@ export function TicketLookup() {
           placeholder="MSH-AB12-CD34"
           autoComplete="off"
           spellCheck={false}
-          className="flex-1 rounded-full border border-sand bg-paper px-6 py-4 text-center font-mono text-[18px] tracking-[0.12em] text-teal-ink outline-none transition-colors placeholder:text-muted/60 focus:border-gold-500"
+          className="flex-1 rounded-full border border-sand bg-paper px-6 py-4 text-center font-mono text-[18px] tracking-[0.12em] text-teal-ink outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-muted/60 focus:border-gold-500 focus:shadow-[0_0_0_4px_rgba(201,164,94,0.14)]"
         />
         <button
           type="submit"
@@ -114,8 +114,8 @@ export function TicketLookup() {
           <motion.section
             key={code}
             className="flex flex-col gap-5 rounded-[30px] border border-sand bg-paper p-6 sm:p-8"
-            initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6, ease: EASE_OUT }}
           >

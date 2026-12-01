@@ -108,7 +108,7 @@ export function Intro() {
               />
             </svg>
             <motion.span
-              className="font-ruqaa text-5xl leading-none text-gold-300"
+              className="reveal-soft font-ruqaa text-5xl leading-none text-gold-300"
               initial={{ opacity: 0, y: 16, filter: "blur(10px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ delay: 1.2, duration: 1, ease: EASE_OUT }}

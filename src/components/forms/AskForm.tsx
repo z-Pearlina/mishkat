@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { backendReady, getSupabase, TOPICS } from "@/lib/backend";
 import { useSavedTickets } from "@/lib/local-store";
-import { cn } from "@/lib/utils";
+import { cn, delay } from "@/lib/utils";
 import { ArrowIcon } from "../ui/Icons";
 import { BackendNotice, TicketIssued } from "./TicketIssued";
 
@@ -61,7 +61,7 @@ export function AskForm() {
     <form onSubmit={submit} className="mx-auto flex max-w-[720px] flex-col gap-7" noValidate>
       {!backendReady && <BackendNotice />}
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset data-reveal className="flex flex-col gap-3">
         <legend className="mb-3 text-[15px] font-medium text-teal-ink">عن أي موضوع سؤالك؟</legend>
         <div className="flex flex-wrap gap-2.5">
           {TOPICS.map((t) => (
@@ -86,7 +86,7 @@ export function AskForm() {
         </div>
       </fieldset>
 
-      <div className="flex flex-col gap-2">
+      <div data-reveal style={delay(0.08)} className="flex flex-col gap-2">
         <label htmlFor="ask-body" className="text-[15px] font-medium text-teal-ink">
           سؤالك
         </label>
@@ -100,7 +100,7 @@ export function AskForm() {
           rows={8}
           placeholder="اكتب ما يشغلك بالطريقة التي تريحك. لا تحتاج إلى صياغة مثالية."
           aria-describedby="ask-help"
-          className="w-full resize-y rounded-[22px] border border-sand bg-paper px-5 py-4 text-[16.5px] leading-[1.95] text-teal-ink outline-none transition-colors placeholder:text-muted/80 focus:border-gold-500"
+          className="w-full resize-y rounded-[22px] border border-sand bg-paper px-5 py-4 text-[16.5px] leading-[1.95] text-teal-ink placeholder:text-muted/80 outline-none transition-[border-color,box-shadow] duration-300 focus:border-gold-500 focus:shadow-[0_0_0_4px_rgba(201,164,94,0.14)]"
         />
         <div id="ask-help" className="flex justify-between gap-4 text-[13px] text-muted">
           <span>لا تكتب اسمك أو أي معلومة تدل عليك.</span>
@@ -119,10 +119,12 @@ export function AskForm() {
       <button
         type="submit"
         disabled={sending}
-        className="inline-flex items-center justify-center gap-2.5 self-start rounded-full bg-teal-ink px-8 py-4 text-[16px] text-parchment transition-colors enabled:hover:bg-teal-deep disabled:opacity-60"
+        data-reveal
+        style={delay(0.16)}
+        className="group inline-flex items-center justify-center gap-2.5 self-start rounded-full bg-teal-ink px-8 py-4 text-[16px] text-parchment transition-colors enabled:hover:bg-teal-deep disabled:opacity-60"
       >
         {sending ? "جارٍ الإرسال…" : "أرسل سؤالي دون اسم"}
-        {!sending && <ArrowIcon className="h-[18px] w-[18px]" />}
+        {!sending && <ArrowIcon className="h-[18px] w-[18px] transition-transform duration-300 group-hover:-translate-x-1" />}
       </button>
     </form>
   );

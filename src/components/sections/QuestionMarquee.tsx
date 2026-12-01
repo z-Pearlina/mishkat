@@ -6,6 +6,7 @@ import { Star8 } from "../ui/Star8";
 export function QuestionMarquee() {
   return (
     <section
+      data-animated
       data-nav="dark"
       aria-label="أسئلة يحملها كثيرون"
       className="relative overflow-hidden border-y border-gold-400/10 bg-night-900 py-16"
@@ -13,7 +14,17 @@ export function QuestionMarquee() {
       <p className="mb-9 px-5 text-center text-sm text-mist-deep">
         أسئلة يحملها كثيرون في صدورهم، وكلها مرحّب بها هنا
       </p>
-      <div className="marquee-mask flex flex-col gap-4">
+      {/* Fades at the edges are painted over the rivers rather than masking them:
+          a mask over moving content is costly to draw on phones. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[12%] bg-gradient-to-r from-night-900 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[12%] bg-gradient-to-l from-night-900 to-transparent"
+      />
+      <div className="flex flex-col gap-4">
         {MARQUEE_ROWS.map((row, r) => (
           <div key={r} className="group flex w-max">
             <div

@@ -31,7 +31,7 @@ export function Paths() {
   };
 
   return (
-    <section id="paths" data-nav="dark" className="relative bg-night-700 px-5 py-28 md:px-8 md:py-36">
+    <section id="paths" data-nav="dark" data-animated className="relative bg-night-700 px-5 py-28 md:px-8 md:py-36">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-16">
         <SectionHeading
           eyebrow="المسارات"
@@ -133,9 +133,9 @@ export function Paths() {
                 <motion.div
                   key={active.id}
                   className="relative flex w-full flex-col items-center gap-5"
-                  initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -12, filter: "blur(6px)" }}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.55, ease: EASE_OUT }}
                 >
                   <p className="text-[13px] text-gold-400">مسارك المقترح</p>

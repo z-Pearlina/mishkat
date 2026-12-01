@@ -37,7 +37,7 @@ export function WordsReveal({ text, className, delay = 0, stagger = 0.07, play }
     <motion.span className={className} variants={container} initial="hidden" {...trigger}>
       {words.map((w, i) => (
         <Fragment key={`${w}-${i}`}>
-          <motion.span className="inline-block" variants={word}>
+          <motion.span className="reveal-soft inline-block" variants={word}>
             {w}
           </motion.span>
           {i < words.length - 1 ? " " : null}

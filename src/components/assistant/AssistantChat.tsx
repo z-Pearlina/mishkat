@@ -7,10 +7,11 @@ import { useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ASSISTANT_URL, backendReady, SUPABASE_ANON_KEY } from "@/lib/backend";
 import { LIBRARY_REFS, type LibraryRef } from "@/lib/library";
-import { getPath, getStation } from "@/lib/paths";
+import { getPath, getStationMeta } from "@/lib/paths";
 import { cn, EASE_OUT } from "@/lib/utils";
 import { ArchMark } from "../ui/ArchMark";
 import { ArrowIcon, ReplayIcon } from "../ui/Icons";
+import { Rich } from "../ui/Rich";
 import { Star8 } from "../ui/Star8";
 
 type Role = "user" | "assistant";
@@ -71,7 +72,7 @@ export function AssistantChat() {
   const stationContext = (() => {
     if (!stationParam) return null;
     const dash = stationParam.lastIndexOf("-");
-    return getStation(stationParam.slice(0, dash), stationParam.slice(dash + 1));
+    return getStationMeta(stationParam.slice(0, dash), stationParam.slice(dash + 1));
   })();
   const pathContext = pathParam ? getPath(pathParam) : null;
 
@@ -276,6 +277,10 @@ function EmptyState({
         className="block h-16 w-16 animate-breathe rounded-full bg-[radial-gradient(circle,#FFF6DC_0%,#F2D08E_34%,rgba(226,196,135,0)_70%)]"
       />
       <h2 className="font-display text-[clamp(1.9rem,4vw,2.6rem)] font-bold leading-[1.35]">اسأل ما في صدرك</h2>
+      <figure className="flex flex-col items-center gap-1">
+        <blockquote className="font-display text-[clamp(1.25rem,2.6vw,1.5rem)] leading-[1.8] text-gold-700">«فإنما شفاء العِيّ السؤال»</blockquote>
+        <figcaption className="text-[12px] text-muted">حديثٌ رواه أبو داود (336) وحسّنه الألباني · العِيّ: العجز عن الفهم والبيان</figcaption>
+      </figure>
       <p className="max-w-[520px] text-[16px] leading-[2] text-body">
         يجيبك المساعد من مكتبة مِشكاة فقط، ويضع المصدر تحت كل فكرة. وإن احتاج سؤالك إلى إنسان، يخبرك بذلك بصراحة.
         {contextTitle && (
@@ -286,17 +291,22 @@ function EmptyState({
         )}
       </p>
       <ul className="mt-2 grid w-full max-w-[640px] grid-cols-1 gap-3 sm:grid-cols-2">
-        {starters.map((s) => (
-          <li key={s}>
+        {starters.map((s, i) => (
+          <motion.li
+            key={s}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.25 + i * 0.07 }}
+          >
             <button
               type="button"
               onClick={() => onPick(s)}
-              className="flex h-full w-full items-center justify-between gap-3 rounded-[20px] border border-sand bg-paper px-5 py-4 text-start text-[15px] text-teal-ink transition-colors hover:border-gold-500/60"
+              className="group flex h-full w-full items-center justify-between gap-3 rounded-[20px] border border-sand bg-paper px-5 py-4 text-start text-[15px] text-teal-ink transition-[border-color,box-shadow] duration-300 hover:border-gold-500/60 hover:shadow-[0_18px_40px_-30px_rgba(126,91,28,0.6)]"
             >
               {s}
-              <Star8 size={16} className="flex-none text-gold-500" />
+              <Star8 size={16} className="flex-none text-gold-500 transition-transform duration-700 group-hover:rotate-45" />
             </button>
-          </li>
+          </motion.li>
         ))}
       </ul>
     </motion.div>
@@ -471,7 +481,7 @@ function Inline({ text }: { text: string }) {
             {part.slice(2, -2)}
           </strong>
         ) : (
-          <Fragment key={i}>{part}</Fragment>
+          <Rich key={i} text={part} />
         ),
       )}
     </>

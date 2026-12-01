@@ -36,7 +36,7 @@ export function Hero() {
   const archScale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
 
   return (
-    <section ref={ref} id="top" data-nav="dark" className="relative isolate overflow-hidden bg-night-900">
+    <section ref={ref} id="top" data-nav="dark" data-animated className="relative isolate overflow-hidden bg-night-900">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_62%_58%_at_28%_60%,#17363C_0%,rgba(7,19,23,0)_72%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_42%_36%_at_88%_8%,rgba(28,68,66,0.4)_0%,rgba(7,19,23,0)_70%)]" />
@@ -53,7 +53,7 @@ export function Hero() {
             custom={0.15}
             initial="hidden"
             animate={state}
-            className="flex items-center gap-3 text-sm text-gold-400"
+            className="reveal-soft flex items-center gap-3 text-sm text-gold-400"
           >
             <motion.span
               className="h-px bg-gold-400"
@@ -69,7 +69,7 @@ export function Hero() {
             <WordsReveal className="block" text="بدايةُ طريقٍ" play={ready} delay={0.5} />
             <span className="block w-fit drop-shadow-[0_0_34px_rgba(226,196,135,0.35)]">
               <motion.span
-                className="text-shimmer block pb-3"
+                className="text-shimmer reveal-soft block pb-3"
                 initial={{ opacity: 0, y: 34, filter: "blur(16px)" }}
                 animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined}
                 transition={{ duration: 1.5, delay: 0.8, ease: EASE_OUT }}
@@ -84,10 +84,10 @@ export function Hero() {
             custom={1}
             initial="hidden"
             animate={state}
-            className="max-w-[540px] text-[18px] font-light leading-[1.95] text-mist"
+            className="reveal-soft max-w-[540px] text-[18px] font-light leading-[1.95] text-mist"
           >
-            مِشكاة مساحة هادئة وسرية لمن يحمل أسئلة عن الله والدين والمعنى. اقرأ بترتيبٍ يناسبك، واسأل مساعدًا
-            يجيبك من مصادر موثقة، وتحدّث مع مرشدين يسمعونك قبل أن يجيبوك.
+            مِشكاة مساحة هادئة وسرية لمن يحمل أسئلة عن الله والدين والمعنى. لا نطلب منك أن تُسكت أسئلتك، بل أن تمشي
+            بها بصدق: تقرأ بترتيبٍ يناسبك، وتسأل مساعدًا يجيبك من مصادر موثقة، وتتحدث مع مرشدين يسمعونك قبل أن يجيبوك.
           </motion.p>
 
           <motion.div
@@ -95,7 +95,7 @@ export function Hero() {
             custom={1.15}
             initial="hidden"
             animate={state}
-            className="flex flex-wrap gap-3"
+            className="reveal-soft flex flex-wrap gap-3"
           >
             <Magnetic>
               <ButtonLink href="/start" variant="gold" arrow>
@@ -114,7 +114,7 @@ export function Hero() {
             custom={1.3}
             initial="hidden"
             animate={state}
-            className="mt-1 flex flex-wrap gap-x-7 gap-y-3 text-sm text-mist-deep"
+            className="reveal-soft mt-1 flex flex-wrap gap-x-7 gap-y-3 text-sm text-mist-deep"
           >
             {TRUST.map((item) => (
               <li key={item} className="flex items-center gap-2">

@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { EASE_OUT } from "@/lib/utils";
+import { cn, EASE_OUT } from "@/lib/utils";
 
 const TAGS = {
   div: motion.div,
@@ -35,7 +35,7 @@ export function Reveal({
   const Tag = TAGS[as];
   return (
     <Tag
-      className={className}
+      className={cn(blur && "reveal-soft", className)}
       initial={{ opacity: 0, y, filter: blur ? "blur(10px)" : "blur(0px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, amount }}

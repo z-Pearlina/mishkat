@@ -6,7 +6,7 @@ import { Star8 } from "../ui/Star8";
 
 export function Mentors() {
   return (
-    <section id="mentors" data-nav="light" className="relative bg-parchment px-5 py-28 text-teal-ink md:px-8 md:py-36">
+    <section id="mentors" data-nav="light" data-animated className="relative bg-parchment px-5 py-28 text-teal-ink md:px-8 md:py-36">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-16">
         <SectionHeading
           tone="light"
@@ -23,7 +23,7 @@ export function Mentors() {
                   className="relative flex h-[260px] items-end justify-center overflow-hidden rounded-t-[200px] rounded-b-[18px] pb-5"
                   style={{ backgroundColor: m.tint }}
                 >
-                  <div aria-hidden="true" className="bg-lattice-ink absolute inset-0 animate-pan" />
+                  <div aria-hidden="true" className="bg-lattice-ink absolute -inset-[60px] animate-pan" />
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_30%,rgba(255,248,230,0.85),rgba(255,248,230,0)_70%)] opacity-60 transition-opacity duration-700 group-hover:opacity-100"
