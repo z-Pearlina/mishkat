@@ -28,6 +28,7 @@ const DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const ar = (n: number) => String(n).replace(/\d/g, (d) => DIGITS[Number(d)]);
 const EASE = [0.16, 1, 0.3, 1] as const;
 const PILL = { type: "spring", stiffness: 420, damping: 38 } as const;
+const FADE_EDGES = "[mask-image:linear-gradient(to_left,transparent,#000_16px,#000_calc(100%_-_28px),transparent)]";
 
 /** Search ignores diacritics and the usual spelling variants of alif, ya and ta marbuta. */
 const fold = (s: string) =>
@@ -134,127 +135,137 @@ export function LibraryCatalog({ hosted, linked }: { hosted: HostedEntry[]; link
         </ul>
       </section>
 
-      <div id="catalog" className="grid scroll-mt-28 grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[268px_minmax(0,1fr)] lg:gap-12">
-        <aside aria-label="تصفية الكتب" className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-          <div
-            data-lenis-prevent
-            className="flex flex-col gap-5 rounded-[26px] border border-teal-ink/10 bg-white/45 p-4 shadow-[0_24px_60px_-48px_rgba(18,32,30,0.55)] lg:max-h-[calc(100svh-8.5rem)] lg:gap-4 lg:overflow-y-auto lg:overscroll-contain lg:p-5 lg:[scrollbar-width:thin]"
-          >
-            <label className="relative block">
-              <span className="sr-only">ابحث في المكتبة</span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="pointer-events-none absolute start-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-              >
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m20 20-4.2-4.2" />
-              </svg>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="عنوان، مؤلف، أو موضوع…"
-                className="w-full appearance-none rounded-full border border-teal-ink/15 bg-parchment/80 py-3 pe-11 ps-11 text-[15px] text-teal-ink outline-none transition-[border-color,box-shadow] placeholder:text-muted/80 focus:border-gold-500 focus:shadow-[0_0_0_4px_rgba(201,164,94,0.18)] [&::-webkit-search-cancel-button]:hidden"
-              />
-              {query && (
-                <button
-                  type="button"
-                  aria-label="امسح البحث"
-                  onClick={() => setQuery("")}
-                  className="absolute end-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-teal-ink/8 hover:text-teal-ink"
+      <div id="catalog" className="flex scroll-mt-28 flex-col gap-14">
+        <section aria-label="تصفية الكتب" className="relative">
+          {/* An index of the shelves: search on top, the themes set like a line of contents
+              with their counts as superscripts, then the level and where to read. */}
+          <div className="relative overflow-hidden rounded-[30px] border border-teal-ink/10 bg-gradient-to-b from-white/60 to-white/25 px-4 py-6 shadow-[0_30px_70px_-55px_rgba(18,32,30,0.6)] md:px-10 md:py-8">
+            <span aria-hidden="true" className="bg-lattice-ink pointer-events-none absolute inset-0 opacity-[0.035]" />
+            <div className="relative flex flex-col items-center gap-6">
+              <label className="relative block w-full max-w-[580px]">
+                <span className="sr-only">ابحث في المكتبة</span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="pointer-events-none absolute start-5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gold-700"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
                 >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                    <path d="M6 6l12 12M18 6 6 18" />
-                  </svg>
-                </button>
-              )}
-            </label>
-
-            <LayoutGroup id="where">
-              <div role="group" aria-label="أين تقرأ" className="grid grid-cols-3 rounded-full bg-teal-ink/[0.06] p-1">
-                {(
-                  [
-                    ["all", "الكل"],
-                    ["read", "تُقرأ هنا"],
-                    ["link", "خارج مِشكاة"],
-                  ] as [Where, string][]
-                ).map(([id, label]) => (
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m20 20-4.2-4.2" />
+                </svg>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="ابحث بعنوانٍ أو مؤلفٍ أو موضوع"
+                  className="w-full appearance-none rounded-full border border-teal-ink/15 bg-parchment py-3.5 pe-12 ps-12 text-[15.5px] text-teal-ink shadow-[inset_0_1px_2px_rgba(18,32,30,0.06)] outline-none transition-[border-color,box-shadow] placeholder:text-muted/80 focus:border-gold-500 focus:shadow-[0_0_0_4px_rgba(201,164,94,0.18)] [&::-webkit-search-cancel-button]:hidden"
+                />
+                {query && (
                   <button
-                    key={id}
                     type="button"
-                    aria-pressed={where === id}
-                    onClick={() => setWhere(id)}
-                    className={cn(
-                      "relative whitespace-nowrap rounded-full px-1 py-2 text-[13px] transition-colors duration-300",
-                      where === id ? "text-parchment" : "text-teal-ink/75 hover:text-teal-ink",
-                    )}
+                    aria-label="امسح البحث"
+                    onClick={() => setQuery("")}
+                    className="absolute end-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-teal-ink/8 hover:text-teal-ink"
                   >
-                    {where === id && <motion.span layoutId="where-pill" transition={PILL} className="absolute inset-0 rounded-full bg-teal-ink" />}
-                    <span className="relative">{label}</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                      <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
                   </button>
-                ))}
-              </div>
-            </LayoutGroup>
+                )}
+              </label>
 
-            <fieldset className="min-w-0">
-              <legend className="sr-only text-[12.5px] text-muted lg:not-sr-only">الموضوع</legend>
               <LayoutGroup id="theme">
-                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_left,transparent,#000_16px,#000_calc(100%_-_28px),transparent)] [scrollbar-width:none] lg:mx-0 lg:mt-1.5 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 lg:[mask-image:none] [&::-webkit-scrollbar]:hidden">
+                <div
+                  role="group"
+                  aria-label="الموضوع"
+                  className={cn(
+                    "-mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                    FADE_EDGES,
+                    "md:mx-0 md:block md:w-full md:overflow-visible md:px-0 md:pb-0 md:text-center md:leading-[2.9] md:text-balance md:[mask-image:none]",
+                  )}
+                >
                   {[{ id: null, label: "كل الموضوعات" } as { id: Theme | null; label: string }, ...THEMES].map((t) => (
-                    <Facet
+                    <Choice
                       key={t.id ?? "all"}
                       group="theme"
                       label={t.label}
                       count={themeCount(t.id)}
                       active={theme === t.id}
                       onClick={() => setTheme(theme === t.id ? null : t.id)}
+                      display
                     />
                   ))}
                 </div>
               </LayoutGroup>
-            </fieldset>
 
-            <fieldset className="min-w-0">
-              <legend className="sr-only text-[12.5px] text-muted lg:not-sr-only">المستوى</legend>
-              <LayoutGroup id="level">
-                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_left,transparent,#000_16px,#000_calc(100%_-_28px),transparent)] [scrollbar-width:none] lg:mx-0 lg:mt-1.5 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0 lg:[mask-image:none] [&::-webkit-scrollbar]:hidden">
-                  {([1, 2, 3] as Level[]).map((l) => (
-                    <Facet
-                      key={l}
-                      group="level"
-                      label={LEVELS[l]}
-                      count={levelCount(l)}
-                      active={level === l}
-                      onClick={() => setLevel(level === l ? null : l)}
-                      dots={l}
-                    />
-                  ))}
-                </div>
-              </LayoutGroup>
-            </fieldset>
-
-            <div className="flex items-center justify-between gap-3 border-t border-teal-ink/10 pt-4 text-[13.5px]">
-              <span aria-live="polite" className="text-teal-ink">
-                {total ? booksText(total) : "لا كتب"}
-              </span>
-              <button
-                type="button"
-                onClick={reset}
-                disabled={!filtering}
-                className="text-gold-700 underline decoration-gold-500/50 underline-offset-4 transition-opacity disabled:pointer-events-none disabled:opacity-0"
-              >
-                مسح التصفية
-              </button>
+              <div className="flex w-full flex-col items-center gap-4 border-t border-teal-ink/10 pt-5 md:flex-row md:flex-wrap md:justify-center md:gap-x-7">
+                <LayoutGroup id="level">
+                  <div role="group" aria-label="المستوى" className="flex flex-wrap items-center justify-center gap-1">
+                    {([1, 2, 3] as Level[]).map((l) => (
+                      <Choice
+                        key={l}
+                        group="level"
+                        label={LEVELS[l]}
+                        count={levelCount(l)}
+                        active={level === l}
+                        onClick={() => setLevel(level === l ? null : l)}
+                        dots={l}
+                      />
+                    ))}
+                  </div>
+                </LayoutGroup>
+                <span aria-hidden="true" className="hidden h-6 w-px bg-teal-ink/12 md:block" />
+                <LayoutGroup id="where">
+                  <div role="group" aria-label="أين تقرأ" className="flex rounded-full bg-teal-ink/[0.06] p-1">
+                    {(
+                      [
+                        ["all", "الكل"],
+                        ["read", "تُقرأ هنا"],
+                        ["link", "خارج مِشكاة"],
+                      ] as [Where, string][]
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={where === id}
+                        onClick={() => setWhere(id)}
+                        className={cn(
+                          "relative whitespace-nowrap rounded-full px-4 py-1.5 text-[13.5px] transition-colors duration-300",
+                          where === id ? "text-parchment" : "text-teal-ink/75 hover:text-teal-ink",
+                        )}
+                      >
+                        {where === id && <motion.span layoutId="where-pill" transition={PILL} className="absolute inset-0 rounded-full bg-teal-ink" />}
+                        <span className="relative">{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </LayoutGroup>
+                <span aria-hidden="true" className="hidden h-6 w-px bg-teal-ink/12 md:block" />
+                <p className="flex items-center gap-3 text-[13.5px]">
+                  <span aria-live="polite" className="text-teal-ink">
+                    {total ? booksText(total) : "لا كتب"}
+                  </span>
+                  {filtering && (
+                    <button
+                      type="button"
+                      onClick={reset}
+                      className="text-gold-700 underline decoration-gold-500/50 underline-offset-4 transition-colors hover:text-teal-ink"
+                    >
+                      مسح التصفية
+                    </button>
+                  )}
+                </p>
+              </div>
             </div>
           </div>
-        </aside>
+        </section>
 
-        <div className="flex min-w-0 flex-col gap-16">
+        {/* The results keep at least a screen's height, so a short list never pulls the
+            page out from under the reader. */}
+        <div className="flex min-h-[85svh] min-w-0 flex-col gap-16">
           <AnimatePresence initial={false} mode="popLayout">
             {shownHosted.length > 0 && (
               <motion.section key="read-here" layout="position" aria-labelledby="read-here" exit={{ opacity: 0, transition: { duration: 0.2 } }}>
@@ -264,7 +275,7 @@ export function LibraryCatalog({ hosted, linked }: { hosted: HostedEntry[]; link
                   </h2>
                   <p className="text-[13.5px] text-muted">نصٌّ كامل بفصولٍ قصيرة، وتحميلٌ بصيغ EPUB وPDF وTXT.</p>
                 </div>
-                <ul className="grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 xl:grid-cols-4">
+                <ul className="grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-8">
                   <AnimatePresence initial={false} mode="popLayout">
                     {shownHosted.map((b, i) => (
                       <motion.li
@@ -307,7 +318,7 @@ export function LibraryCatalog({ hosted, linked }: { hosted: HostedEntry[]; link
                   </h2>
                   <p className="text-[13.5px] text-muted">المجانيّ نرشدك إلى نسخته القانونية، والمحفوظ الحقوق نعرّفك به ونتركك لناشره.</p>
                 </div>
-                <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <ul className="grid gap-4 md:grid-cols-2 lg:gap-5">
                   <AnimatePresence initial={false} mode="popLayout">
                     {shownLinked.map((b, i) => (
                       <motion.li
@@ -321,7 +332,7 @@ export function LibraryCatalog({ hosted, linked }: { hosted: HostedEntry[]; link
                         transition={{ duration: 0.65, ease: EASE, delay: (i % 2) * 0.06, layout: { duration: 0.5, ease: EASE } }}
                         className="flex scroll-mt-28 gap-5 rounded-[22px] border border-teal-ink/10 bg-white/40 p-4 md:p-5"
                       >
-                        <BookCover title={b.title} author={b.author} cover={b.cover} className="w-[78px] shrink-0 self-start md:w-[88px]" />
+                        <BookCover title={b.title} author={b.author} cover={b.cover} className="w-[78px] shrink-0 self-start md:w-[92px]" />
                         <div className="flex min-w-0 flex-col gap-2">
                           <span
                             className={cn(
@@ -395,14 +406,18 @@ function Dots({ level }: { level: Level }) {
   );
 }
 
-/** A filter: a chip on phones, a row with its count in the sidebar on wide screens. */
-function Facet({
+/**
+ * One choice in a filter. Themes are set in the display face like a line of contents;
+ * the chosen one sits on a dark pill that slides from choice to choice.
+ */
+function Choice({
   group,
   label,
   count,
   active,
   onClick,
   dots,
+  display,
 }: {
   group: string;
   label: string;
@@ -410,10 +425,11 @@ function Facet({
   active: boolean;
   onClick: () => void;
   dots?: Level;
+  display?: boolean;
 }) {
   const empty = count === 0 && !active;
   const ref = useRef<HTMLButtonElement>(null);
-  // On phones the filters scroll sideways: a chosen one is brought into view.
+  // In a row that scrolls sideways (phones), a chosen choice is brought into view.
   useEffect(() => {
     const el = ref.current;
     const row = el?.parentElement;
@@ -430,18 +446,20 @@ function Facet({
       disabled={empty}
       onClick={onClick}
       className={cn(
-        "relative flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[13.5px] transition-colors duration-300",
-        "lg:w-full lg:justify-between lg:rounded-[12px] lg:border-transparent lg:px-3 lg:py-[7px]",
-        active ? "border-teal-ink text-parchment" : "border-teal-ink/15 text-teal-ink hover:border-teal-ink/40 lg:hover:bg-teal-ink/[0.05]",
-        empty && "opacity-40",
+        "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full py-1.5 align-middle transition-colors duration-300",
+        display ? "px-3.5 font-display text-[1.06rem] leading-[1.6] md:mx-0.5 md:text-[1.1rem]" : "px-2.5 text-[13.5px] sm:px-3.5",
+        active ? "text-parchment" : "text-teal-ink/80 hover:bg-teal-ink/[0.05] hover:text-teal-ink",
+        empty && "opacity-35",
       )}
     >
-      {active && <motion.span layoutId={`${group}-pill`} transition={PILL} className="absolute inset-0 rounded-full bg-teal-ink lg:rounded-[12px]" />}
-      <span className="relative flex items-center gap-2 whitespace-nowrap">
-        {dots && <Dots level={dots} />}
-        {label}
-      </span>
-      <span className={cn("relative text-[11.5px] tabular-nums", active ? "text-parchment/70" : "text-muted")}>{ar(count)}</span>
+      {active && <motion.span layoutId={`${group}-pill`} transition={PILL} className="absolute inset-0 rounded-full bg-teal-ink" />}
+      {dots && (
+        <span className="relative">
+          <Dots level={dots} />
+        </span>
+      )}
+      <span className="relative">{label}</span>
+      <sup className={cn("relative top-[-0.35em] font-sans text-[10.5px] tabular-nums", active ? "text-gold-300" : "text-gold-700/80")}>{ar(count)}</sup>
     </button>
   );
 }
